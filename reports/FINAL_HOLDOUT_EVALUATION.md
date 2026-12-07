@@ -1,14 +1,16 @@
 # Final Frozen-Strategy Historical Evaluation: NVDA Opening Range Breakout
 
-## 1. Executive summary
+## 1. Abstract and research objective
 
-The unchanged frozen NVDA rule was evaluated on **37/37 available sessions, October 1–November 20, 2026**. It earned **$124.78 net (0.499%)** on **20 trades**, versus $131.52 on 73 trades in the previously explored April–September sample. Later daily Sharpe is **4.18** and maximum daily-close drawdown is **0.103%**. The 5-session daily-block-bootstrap 95% interval for mean daily P&L is **[$-1.14, $6.26]**. Doubled fees and slippage produce **$102.95** later-period net. October–November was previously examined for other hypotheses: this is a **strategy-frozen historical evaluation, not a pristine independent research-program holdout**. No entry, exit, sizing or cost parameter was changed.
+The initial April–September evaluation of NVDA's opening-range acceptance strategy produced positive net P&L, but its monthly performance and sensitivity to trading costs raised questions about the stability of the result. This follow-up investigates whether the unchanged rule exhibits similar behavior over the subsequent period from October 1 to November 20, 2026. The evaluation includes all 37 eligible trading sessions, with no changes to the entry, exit, sizing or base execution parameters.
 
-The later result is **positive** under the base assumptions. Executable gross is **$138.91**; fees plus borrow are **$14.13**. Total modeled costs relative to the quote-midpoint accounting reference are **$26.37**, including spread and slippage already embedded in executable gross. Do not deduct them twice. Average net per completed trade is **$6.24**. There are **17 idle sessions**.
+The strategy completed 20 trades and earned $124.78 net, or 0.499% of the original $25,000 capital base. Executable gross P&L was $138.91; fees and borrow totaled $14.13, while total costs relative to the midpoint accounting reference were $26.37. Average net P&L per trade was $6.24, with 17 idle sessions. The annualized daily Sharpe ratio was 4.18 and maximum daily-close drawdown was 0.103%.
 
-## 2. Freeze, reproduction and chronology
+Although pooled profitability persisted under doubled fees and slippage, the five-session moving-block bootstrap interval for mean daily P&L was [−$1.14, $6.26]. The sample was also previously examined for other trading hypotheses. Thus, the follow-up provides evidence about the behavior of a fixed strategy across historical periods, rather than independent confirmation of a positive expected return.
 
-The original configuration and all trading-related source hashes were recorded at **2026-11-23T22:36:52.819005+00:00**, before accessing later-period results. Git has no committed HEAD; content hashes identify the exact implementation, rather than implying a nonexistent commit. `frozen_configuration.json` records all strategy, risk, execution and bootstrap settings. There are no fitted model weights: volatility and the range are deterministic within-session historical calculations, not parameters refit across evaluation days.
+## 2. Experimental design and strategy freeze
+
+The original configuration and all trading-related source hashes were recorded at **2026-11-23T22:36:52.819005+00:00**, before accessing later-period results. At the time of the freeze, the local research workspace had no committed Git HEAD; content hashes therefore identify the exact implementation used in the original experiment. `frozen_configuration.json` records all strategy, risk, execution and bootstrap settings. There are no fitted model weights: volatility and the range are deterministic within-session historical calculations, not parameters refit across evaluation days.
 
 A fresh replay of all 126 April–September sessions reconciled to the original archive across five cases, with exactly 73 base trades and $131.5208581783 net. Integer clocks, sides and sizes match exactly; numerical tolerance is 1e-8 dollars (observed discrepancy below 3e-14). The later base result was then saved and hashed at **2026-11-23T22:44:04.618142+00:00**, before running the three diagnostics. The original base outputs remain unchanged. No algorithm or execution bug correction was needed. The new preflight auditor initially treated a DBN `partial` symbology flag as missing market records and stopped before any later trades were simulated. That failed log is preserved at `private/base_preflight_rejection.log`. The auditor was corrected to retain the warning and verify day-effective NVDA mappings plus observed regular-session boundaries instead; no P&L output or trading rule was changed.
 
@@ -18,7 +20,7 @@ Requested dates are October 1–November 20, 2026, inclusive. The XNAS calendar 
 
 The workflow verifies source-file existence and byte size against saved preparation metadata, date-effective NVDA symbology, normalized quote validity, exact regular-session one-second grids, and capture/exchange availability clocks. Feature, event and preparation-manifest SHA-256 fingerprints are saved. November source metadata carry `partial` symbol-resolution flags. These are disclosed, not equated with truncated prices: all evaluated dates have full-day NVDA mappings and observed regular-session boundary records, and the per-second quote audit is retained. The exact reason the vendor set the broader flag is not inferred. See [Databento symbology conventions](https://databento.com/docs/conventions/symbology), which define `partial` as partially resolved symbols. Raw DBNs are not re-decoded or altered. These are Nasdaq venue MBP-1 quotes, not consolidated NBBO or broker fills. Licensed detailed outputs remain local and ignored by Git. No additional paid data were requested.
 
-## 4. Precisely unchanged strategy and execution
+## 4. Methodology
 
 The range is the high–low of fifteen minute-end midpoint observations at 09:31–09:45 New York. It is not the high–low of all trades or quotes during the first 15 minutes. The first eligible fresh breakout after that range and by minute 120 must remain outside the same boundary at the next minute. Failed first confirmation abandons the session; no replacement signal is sought. One entry intent per session, long or short.
 
@@ -26,7 +28,7 @@ Sizing retains the $25 nominal risk budget, 75-share/$10,000 limits, historical 
 
 Base execution uses the last eligible book observable at arrival, a backward as-of join after 500ms. No waiting for future quotes or midpoint fills. Buys cross asks; sells cross bids; maximum quote age is two seconds. Entry liquidity restrictions, risk limits and persistent exit intent are unchanged. Fee is max($0.008/share,$0.35/order), slippage 1bp adverse per leg, and annual short borrow 10% over actual elapsed time. Shorts assume locate availability. The doubled-cost diagnostic doubles fee rate, fee minimum and slippage; it leaves spreads, borrow and strategy unchanged.
 
-## 5. Actual base-case performance
+## 5. Empirical results
 
 Percentage return is net P&L divided by fixed $25,000 capital. Sharpe is sqrt(252) times daily mean divided by daily sample standard deviation, with idle days retained. Drawdown uses daily-close capital plus cumulative P&L, including initial capital. Profit factor divides aggregate positive net trade P&L by absolute aggregate negative trade P&L; undefined ratios are labeled not estimable.
 
@@ -44,7 +46,7 @@ Percentage return is net P&L divided by fixed $25,000 capital. Sharpe is sqrt(25
 
 *October and November are shown separately; November ends on the requested 20th.*
 
-Long/short attribution is descriptive, not an instruction to discard a direction:
+As in the original period, short trades account for most of the net gain. They contribute $106.371 across 14 trades, compared with $18.411 across six long trades. This is a descriptive directional asymmetry rather than evidence that a short-only variant would generalize; no such variant is selected here.
 
 | side | trades | net_pnl | executable_gross_pnl | win_rate | average_pnl | mean_holding_seconds |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -55,7 +57,9 @@ Long/short attribution is descriptive, not an instruction to discard a direction
 
 *Spread and adverse slippage are already in executable gross; only fees and borrow separate these curves.*
 
-## 6. Prespecified execution diagnostics
+## 6. Execution sensitivity
+
+The follow-up also examines whether profitability survives less favorable execution assumptions. Three prespecified diagnostics vary either explicit costs or arrival latency while holding the trading rule fixed. The results distinguish sensitivity to execution from changes in the underlying signal.
 
 | scenario | sessions | trades | executable_gross_pnl | net_pnl | fees | slippage | sharpe | max_drawdown | mean_ci_low | mean_ci_high |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -78,7 +82,9 @@ The decomposition reports diagnostic-minus-base P&L for common trades separately
 
 Doubled fees/slippage net is $102.95. These diagnostics assess fragility; the best execution scenario is not chosen as a revised strategy. Multiple comparisons and prior research selection prohibit treating the most favorable diagnostic as confirmation.
 
-## 7. Concentration and representative trades
+## 7. Profit concentration and representative trades
+
+The later sample's high Sharpe ratio warrants closer examination because only twenty trades contribute to the result. To assess whether aggregate profitability depends on a small number of unusually favorable outcomes, the following diagnostic recomputes net P&L after removing the largest positive trades. These deletions are diagnostic only; every trade remains in the reported base case.
 
 | top_positive_trades | positive_pnl_removed | net_excluding_top | share_of_gross_winning_pnl |
 | --- | --- | --- | --- |
@@ -132,11 +138,13 @@ A prespecified 10,000-replicate non-circular moving-block bootstrap resamples co
 
 Only 37 sessions are available, with relatively few independent blocks. Nonstationarity, clustered large outcomes and asymmetric cost effects limit inference. The bootstrap does not create unseen market regimes. All three prescribed block lengths produce mean-P&L intervals spanning zero. November-only intervals are descriptive, unadjusted month-level results, not an independently selected confirmation. Non-circular blocks also have finite-sample endpoint weighting; large gains near the end emphasize sensitivity to short-sample resampling. No test is optimized for the lowest p-value, no execution case is selected post hoc, and no independently new forward sample is supplied. October–November was previously examined for other hypotheses; the directory name `final_holdout` does not make it pristine for the research program.
 
-## 10. Conclusions and reproducibility
+## 10. Discussion, conclusion and reproducibility
 
-The base historical result is positive, with positive pooled execution stresses, but monthly consistency and a statistical confirmation of positive mean returns remain unsupported. It is verified accounting under an unchanged executable-quote simulator, not proof of future expected profits. Evaluate generalization using the net outcomes, monthly stability, concentration, bootstrap uncertainty and execution stress together. Small-dollar profitability and a positive sample Sharpe, if present, are insufficient to establish a deployable strategy. No strategy change is recommended from this evaluation.
+The later evaluation suggests that the original positive aggregate result was not confined to April–September. However, the apparent improvement in Sharpe is accompanied by substantial concentration: November accounts for more than the entire pooled gain, and removing the five largest winners reverses profitability. The persistence of positive net P&L under the prespecified execution stresses is encouraging, but it addresses only one dimension of robustness. Monthly variation, limited sample size and confidence intervals spanning zero constrain the inference that can be drawn.
 
-Reproduction commands and environment are in the main README. Use `python scripts/reproduce_holdout.py` for guarded end-to-end reruns; it verifies and preserves the original base-result record instead of resetting its timestamp. The low-level base phase is a fresh-result writer, not an idempotent publication command. `python -m ai_hft.holdout_evaluation --phase base` records the base result; `--phase diagnostics` requires that saved record and cannot change it. `python -m ai_hft.holdout_publication` regenerates this report, comparison tables and figures. The original code/configuration hashes are checked before and after replay. `validation_manifest.json` records run/output fingerprints and checks. Detailed daily/trade ledgers, checkpoints and raw data are not published.
+Taken together, the results motivate further evaluation of the unchanged strategy rather than another round of optimization on the observed sample. A genuinely unseen forward period would provide a more informative test of whether the apparent continuation effect survives changing market conditions. The present evidence establishes reproducible historical accounting under a specified execution model, not a deployable trading edge.
+
+Reproduction commands and environment are in [REPRODUCIBILITY.md](../REPRODUCIBILITY.md). Use `python scripts/reproduce_holdout.py` for guarded end-to-end reruns; it verifies and preserves the original base-result record instead of resetting its timestamp. The low-level base phase is a fresh-result writer, not an idempotent publication command. `python -m ai_hft.holdout_evaluation --phase base` records the base result; `--phase diagnostics` requires that saved record and cannot change it. `python -m ai_hft.holdout_publication` regenerates this report, comparison tables and figures. The original code/configuration hashes are checked before and after replay. `validation_manifest.json` records run/output fingerprints and checks. Detailed daily/trade ledgers, checkpoints and raw data are not published.
 
 ## References and provenance
 
