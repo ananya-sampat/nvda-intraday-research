@@ -25,9 +25,7 @@ text = "# Introduction and motivation" + text
 # Convert existing image captions into actual numbered figure captions.
 text = re.sub(r"!\[[^\]]*\]\(([^)]+)\)\s*\n\s*\*([^\n]+)\*", r"![\2](\1){width=94%}", text)
 # Use proper relative figure paths and make local file links visible as link text in the PDF.
-text = re.sub(r"\[([^\]]+)\]\((?!https?://|#)([^)]+)\)", r"\1", text)
-# The previous substitution also matches images, so restore the figures from the source conversion
-# by applying the link substitution only to non-image links (see below).
+text = re.sub(r"(?<!!)\[([^\]]+)\]\((?!https?://|#)([^)]+)\)", r"\1", text)
 # All tables are retained, with source numeric precision.
 with tempfile.TemporaryDirectory() as tmp:
     md = Path(tmp) / "paper.md"
