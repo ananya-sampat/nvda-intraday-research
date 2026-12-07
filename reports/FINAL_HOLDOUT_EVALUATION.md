@@ -1,18 +1,18 @@
-# Final Frozen-Strategy Historical Evaluation: NVDA Opening Range Breakout
+# Historical Evaluation of NVDA Opening-Range Breakouts
 
 ## 1. Abstract and research objective
 
 The initial April–September evaluation of NVDA's opening-range acceptance strategy produced positive net P&L, but its monthly performance and sensitivity to trading costs raised questions about the stability of the result. This follow-up investigates whether the unchanged rule exhibits similar behavior over the subsequent period from October 1 to November 20, 2026. The evaluation includes all 37 eligible trading sessions, with no changes to the entry, exit, sizing or base execution parameters.
 
-The strategy completed 20 trades and earned $124.78 net, or 0.499% of the original $25,000 capital base. Executable gross P&L was $138.91; fees and borrow totaled $14.13, while total costs relative to the midpoint accounting reference were $26.37. Average net P&L per trade was $6.24, with 17 idle sessions. The annualized daily Sharpe ratio was 4.18 and maximum daily-close drawdown was 0.103%.
+The strategy completed 20 trades and earned \$124.78 net, or 0.499% of the original \$25,000 capital base. Executable gross P&L was \$138.91; fees and borrow totaled \$14.13, while total costs relative to the midpoint accounting reference were \$26.37. Average net P&L per trade was \$6.24, with 17 idle sessions. The annualized daily Sharpe ratio was 4.18 and maximum daily-close drawdown was 0.103%.
 
-Although pooled profitability persisted under doubled fees and slippage, the five-session moving-block bootstrap interval for mean daily P&L was [−$1.14, $6.26]. The sample was also previously examined for other trading hypotheses. Thus, the follow-up provides evidence about the behavior of a fixed strategy across historical periods, rather than independent confirmation of a positive expected return.
+Although pooled profitability persisted under doubled fees and slippage, the five-session moving-block bootstrap interval for mean daily P&L was [−\$1.14, \$6.26]. The sample was also previously examined for other trading hypotheses. Thus, the follow-up provides evidence about the behavior of a fixed strategy across historical periods, rather than independent confirmation of a positive expected return.
 
 ## 2. Experimental design and strategy freeze
 
 The original configuration and all trading-related source hashes were recorded at **2026-11-23T22:36:52.819005+00:00**, before accessing later-period results. At the time of the freeze, the local research workspace had no committed Git HEAD; content hashes therefore identify the exact implementation used in the original experiment. `frozen_configuration.json` records all strategy, risk, execution and bootstrap settings. There are no fitted model weights: volatility and the range are deterministic within-session historical calculations, not parameters refit across evaluation days.
 
-A fresh replay of all 126 April–September sessions reconciled to the original archive across five cases, with exactly 73 base trades and $131.5208581783 net. Integer clocks, sides and sizes match exactly; numerical tolerance is 1e-8 dollars (observed discrepancy below 3e-14). The later base result was then saved and hashed at **2026-11-23T22:44:04.618142+00:00**, before running the three diagnostics. The original base outputs remain unchanged. No algorithm or execution bug correction was needed. The new preflight auditor initially treated a DBN `partial` symbology flag as missing market records and stopped before any later trades were simulated. That failed log is preserved at `private/base_preflight_rejection.log`. The auditor was corrected to retain the warning and verify day-effective NVDA mappings plus observed regular-session boundaries instead; no P&L output or trading rule was changed.
+A fresh replay of all 126 April–September sessions reconciled to the original archive across five cases, with exactly 73 base trades and \$131.5208581783 net. Integer clocks, sides and sizes match exactly; numerical tolerance is 1e-8 dollars (observed discrepancy below 3e-14). The later base result was then saved and hashed at **2026-11-23T22:44:04.618142+00:00**, before running the three diagnostics. The original base outputs remain unchanged. No algorithm or execution bug correction was needed. The new preflight auditor initially treated a DBN `partial` symbology flag as missing market records and stopped before any later trades were simulated. That failed log is preserved at `private/base_preflight_rejection.log`. The auditor was corrected to retain the warning and verify day-effective NVDA mappings plus observed regular-session boundaries instead; no P&L output or trading rule was changed.
 
 ## 3. Data coverage and eligibility
 
@@ -24,13 +24,13 @@ The workflow verifies source-file existence and byte size against saved preparat
 
 The range is the high–low of fifteen minute-end midpoint observations at 09:31–09:45 New York. It is not the high–low of all trades or quotes during the first 15 minutes. The first eligible fresh breakout after that range and by minute 120 must remain outside the same boundary at the next minute. Failed first confirmation abandons the session; no replacement signal is sought. One entry intent per session, long or short.
 
-Sizing retains the $25 nominal risk budget, 75-share/$10,000 limits, historical RMS-minute volatility, and 25% displayed-depth cap. Stop and target remain 80/160bp from the entry-arrival midpoint; holding horizon is 1,800 seconds from fill. The inherited liquidation cutoff is 91 seconds before exchange close. It is preserved, not corrected to a new convention. All sessions must end flat. The budget is not a guaranteed maximum loss.
+Sizing retains the \$25 nominal risk budget, 75-share/\$10,000 limits, historical RMS-minute volatility, and 25% displayed-depth cap. Stop and target remain 80/160bp from the entry-arrival midpoint; holding horizon is 1,800 seconds from fill. The inherited liquidation cutoff is 91 seconds before exchange close. It is preserved, not corrected to a new convention. All sessions must end flat. The budget is not a guaranteed maximum loss.
 
-Base execution uses the last eligible book observable at arrival, a backward as-of join after 500ms. No waiting for future quotes or midpoint fills. Buys cross asks; sells cross bids; maximum quote age is two seconds. Entry liquidity restrictions, risk limits and persistent exit intent are unchanged. Fee is max($0.008/share,$0.35/order), slippage 1bp adverse per leg, and annual short borrow 10% over actual elapsed time. Shorts assume locate availability. The doubled-cost diagnostic doubles fee rate, fee minimum and slippage; it leaves spreads, borrow and strategy unchanged.
+Base execution uses the last eligible book observable at arrival, a backward as-of join after 500ms. No waiting for future quotes or midpoint fills. Buys cross asks; sells cross bids; maximum quote age is two seconds. Entry liquidity restrictions, risk limits and persistent exit intent are unchanged. Fee is max(\$0.008/share,\$0.35/order), slippage 1bp adverse per leg, and annual short borrow 10% over actual elapsed time. Shorts assume locate availability. The doubled-cost diagnostic doubles fee rate, fee minimum and slippage; it leaves spreads, borrow and strategy unchanged.
 
 ## 5. Empirical results
 
-Percentage return is net P&L divided by fixed $25,000 capital. Sharpe is sqrt(252) times daily mean divided by daily sample standard deviation, with idle days retained. Drawdown uses daily-close capital plus cumulative P&L, including initial capital. Profit factor divides aggregate positive net trade P&L by absolute aggregate negative trade P&L; undefined ratios are labeled not estimable.
+Percentage return is net P&L divided by fixed \$25,000 capital. Sharpe is $\sqrt{252}$ times daily mean divided by daily sample standard deviation, with idle days retained. Drawdown uses daily-close capital plus cumulative P&L, including initial capital. Profit factor divides aggregate positive net trade P&L by absolute aggregate negative trade P&L; undefined ratios are labeled not estimable.
 
 | period | sessions | trades | net_pnl | executable_gross_pnl | total_modeled_costs | net_return | sharpe | max_drawdown | win_rate | profit_factor | average_pnl_per_trade | no_trade_sessions |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -46,7 +46,7 @@ Percentage return is net P&L divided by fixed $25,000 capital. Sharpe is sqrt(25
 
 *October and November are shown separately; November ends on the requested 20th.*
 
-As in the original period, short trades account for most of the net gain. They contribute $106.371 across 14 trades, compared with $18.411 across six long trades. This is a descriptive directional asymmetry rather than evidence that a short-only variant would generalize; no such variant is selected here.
+As in the original period, short trades account for most of the net gain. They contribute \$106.371 across 14 trades, compared with \$18.411 across six long trades. This is a descriptive directional asymmetry rather than evidence that a short-only variant would generalize; no such variant is selected here.
 
 | side | trades | net_pnl | executable_gross_pnl | win_rate | average_pnl | mean_holding_seconds |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ The follow-up also examines whether profitability survives less favorable execut
 
 The decomposition reports diagnostic-minus-base P&L for common trades separately from changes in trade membership. This prevents attributing the entire non-monotone latency response to price improvement: different arrival books can admit additional losing trades or change quantities and exits. No quote-wait behavior is introduced.
 
-Doubled fees/slippage net is $102.95. These diagnostics assess fragility; the best execution scenario is not chosen as a revised strategy. Multiple comparisons and prior research selection prohibit treating the most favorable diagnostic as confirmation.
+Doubled fees/slippage net is \$102.95. These diagnostics assess fragility; the best execution scenario is not chosen as a revised strategy. Multiple comparisons and prior research selection prohibit treating the most favorable diagnostic as confirmation.
 
 ## 7. Profit concentration and representative trades
 
@@ -92,7 +92,7 @@ The later sample's high Sharpe ratio warrants closer examination because only tw
 | 3 | 85.9873 | 38.7945 | 0.3960 |
 | 5 | 132.5705 | -7.7887 | 0.6105 |
 
-The three largest positive trades contribute **39.6%** of gross winning-trade P&L. Removing them leaves **$38.79** net. Removing the five largest positive trades leaves **$-7.79** net; they contribute **61.0%** of all winning-trade P&L. This is a fragility diagnostic rather than an ex-post exclusion rule. One intent per day means trade and active-session concentration coincide. Full idle sessions remain in the daily ledger.
+The three largest positive trades contribute **39.6%** of gross winning-trade P&L. Removing them leaves **\$38.79** net. Removing the five largest positive trades leaves **\$-7.79** net; they contribute **61.0%** of all winning-trade P&L. This is a fragility diagnostic rather than an ex-post exclusion rule. One intent per day means trade and active-session concentration coincide. Full idle sessions remain in the daily ledger.
 
 ![Concentration](../results/final_holdout/figures/08_profit_concentration.png)
 
@@ -122,7 +122,7 @@ The three largest positive trades contribute **39.6%** of gross winning-trade P&
 
 *The same frozen rule across periods of unequal length. A shorter period has greater Sharpe uncertainty; cumulative dollars alone are not a fair measure of expected performance.*
 
-Realized aggregate net profitability carries into the later sample, and all four prespecified pooled execution cases remain positive. It does **not** generalize uniformly by month: October is slightly negative, while November generates more than the entire pooled gain. Average net per trade rises from $1.80 to $6.24; active-session frequency changes from 57.9% to 54.1%. The observed Sharpe improves, but 37 later sessions are insufficient to establish a stable expected-return improvement. Higher later daily P&L volatility and the best-trade deletion diagnostic reinforce that caution.
+Realized aggregate net profitability carries into the later sample, and all four prespecified pooled execution cases remain positive. It does **not** generalize uniformly by month: October is slightly negative, while November generates more than the entire pooled gain. Average net per trade rises from \$1.80 to \$6.24; active-session frequency changes from 57.9% to 54.1%. The observed Sharpe improves, but 37 later sessions are insufficient to establish a stable expected-return improvement. Higher later daily P&L volatility and the best-trade deletion diagnostic reinforce that caution.
 
 Differences in realized volatility, accepted trade frequency, direction outcomes, displayed capacity and cost burden can change realized P&L without any algorithm change. These are descriptive associations; no post-hoc market-regime story is used to reinterpret losses or retune parameters. April–September already contains losing months and an examined-validation doubled-cost failure.
 

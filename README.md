@@ -10,7 +10,7 @@ I originally started this project because I was interested in the relationship b
 
 After testing several strategies, I found that this relationship wasn't particularly useful for trading once I accounted for transaction costs. However, exploring the intraday data led me to another idea.
 
-I eventually developed a **15-minute opening-range breakout strategy with one-minute confirmation** for NVDA. The idea is to observe the range of prices during the first 15 minutes of the trading day, wait for a breakout, and see whether the price stays outside that range for another minute before entering a trade.
+I eventually developed a **15-minute opening-range breakout strategy with one-minute confirmation** for NVDA. The idea is to observe the range of minute-end midpoint prices during the first 15 minutes of the trading day, wait for a breakout, and check whether the next minute-end midpoint remains outside that range before submitting a trade signal.
 
 I backtested the strategy across 163 trading sessions using Nasdaq order book data, accounting for latency, liquidity, spreads, slippage, commissions, and short borrowing costs.
 
@@ -20,8 +20,8 @@ Here's how it performed:
 |---|---:|---:|
 | Trading sessions | 126 | 37 |
 | Completed trades | 73 | 20 |
-| Net P&L | +$131.52 | +$124.78 |
-| Return on $25,000 | 0.526% | 0.499% |
+| Net P&L | +\$131.52 | +\$124.78 |
+| Return on \$25,000 | 0.526% | 0.499% |
 | Daily Sharpe ratio | 1.55 | 4.18 |
 | Maximum daily-close drawdown | 0.299% | 0.103% |
 
@@ -87,8 +87,8 @@ The opening range must also be at least 10 basis points wide. Since the range is
 | Profit target | 160 bps |
 | Maximum holding period | 30 minutes |
 | Maximum position | 75 shares |
-| Maximum exposure | $10,000 |
-| Position-sizing risk budget | $25 |
+| Maximum exposure | \$10,000 |
+| Position-sizing risk budget | \$25 |
 | Execution latency | 500 ms |
 
 [Strategy implementation](src/ai_hft/strategy/opening_range.py) | [Configuration](configs/final_strategy.json)
@@ -126,7 +126,7 @@ $$
 
 This reduces position sizes when volatility is higher or displayed liquidity is limited, while maintaining fixed exposure constraints.
 
-The $25 risk budget is used for sizing and does not guarantee a maximum realized loss.
+The \$25 risk budget is used for sizing and does not guarantee a maximum realized loss.
 
 [More on the strategy mathematics](notebooks/02_strategy_and_mathematics.ipynb)
 
@@ -176,11 +176,11 @@ The difference between gross and net P&L illustrates why these assumptions matte
 
 ### April–September 2026
 
-The strategy generated $131.52 in net P&L across 73 completed trades and 126 trading sessions.
+The strategy generated \$131.52 in net P&L across 73 completed trades and 126 trading sessions.
 
 | Metric | Result |
 |---|---:|
-| Net P&L | $131.52 |
+| Net P&L | \$131.52 |
 | Daily Sharpe ratio | 1.55 |
 | Win rate | 53.42% |
 | Profit factor | 1.419 |
@@ -194,7 +194,7 @@ The strategy was not consistently profitable every month. June and August, in pa
 
 I evaluated the same strategy on an additional 37 trading sessions without changing its parameters, sizing rules, or execution assumptions.
 
-It generated $124.78 in net P&L across 20 completed trades.
+It generated \$124.78 in net P&L across 20 completed trades.
 
 ![Extended evaluation](results/final_holdout/figures/01_later_equity.png)
 
@@ -212,9 +212,9 @@ I tested execution latencies of 100 ms, 500 ms, and 1,000 ms, as well as increas
 
 ![Latency sensitivity](results/figures/09_latency.png)
 
-Doubling explicit execution costs turned the August–September result from a profit of $17.66 into a loss of $11.83.
+Doubling explicit execution costs turned the August–September result from a profit of \$17.66 into a loss of \$11.83.
 
-Interestingly, the October–November evaluation remained profitable at $102.95 when fees and slippage were doubled.
+Interestingly, the October–November evaluation remained profitable at \$102.95 when fees and slippage were doubled.
 
 ![Cost sensitivity](results/final_holdout/figures/05_execution_sensitivity.png)
 
@@ -222,8 +222,8 @@ I also used block bootstrapping to estimate the uncertainty surrounding mean dai
 
 | Period | 95% confidence interval |
 |---|---:|
-| April–September | [-$0.44, $2.57] |
-| October–November | [-$1.14, $6.26] |
+| April–September | [-\$0.44, \$2.57] |
+| October–November | [-\$1.14, \$6.26] |
 
 Both confidence intervals include zero, meaning I cannot confidently conclude that the strategy has a positive expected return.
 

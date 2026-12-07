@@ -1,14 +1,14 @@
 # Opening-Range Acceptance in NVDA: An Execution-Aware Intraday Trading Study
 
-**Columbia University · Graduate Algorithmic Trading final project · November 2026**
+**Ananya Sampat · November 2026**
 
-Frozen descriptive strategy; no parameter tuning in finalization. All historical evaluation periods have previously been examined.
+Historical research using a fixed strategy; all evaluation periods were previously examined.
 
 ## 1. Abstract
 
 This study examines whether a breakout from NVDA's initial trading range contains information about subsequent intraday returns that remains useful after execution costs. The investigation grew out of an earlier study of NVIDIA and CoreWeave, in which cross-stock predictive relationships proved insufficiently robust for trading. The final strategy instead uses fifteen minute-end midpoint observations to define the opening range and requires confirmation at the following minute before submitting a directional order. Using Databento Nasdaq TotalView-ITCH records, the strategy was evaluated across 126 regular sessions between April and September 2026 under a causal, venue-specific execution model with 500 ms arrival latency.
 
-The strategy completed 73 round trips and generated net P&L of $131.52, corresponding to 0.526% of a fixed $25,000 capital base. The annualized daily Sharpe ratio was 1.55 and maximum daily-close drawdown was 0.299%. However, the five-session moving-block bootstrap yielded a 95% confidence interval of [−$0.44, $2.57] for mean daily net P&L. Moreover, profitability in the previously examined August–September validation period reversed when explicit trading costs were doubled. These findings suggest that opening-range confirmation is worth investigating, but do not establish a stable positive expected return. The contribution of the study is an explicit, reproducible treatment of the relationship between signal construction, execution constraints and statistical uncertainty.
+The strategy completed 73 round trips and generated net P&L of \$131.52, corresponding to 0.526% of a fixed \$25,000 capital base. The annualized daily Sharpe ratio was 1.55 and maximum daily-close drawdown was 0.299%. However, the five-session moving-block bootstrap yielded a 95% confidence interval of [−\$0.44, \$2.57] for mean daily net P&L. Moreover, profitability in the previously examined August–September validation period reversed when explicit trading costs were doubled. These findings suggest that opening-range confirmation is worth investigating, but do not establish a stable positive expected return. The contribution of the study is an explicit, reproducible treatment of the relationship between signal construction, execution constraints and statistical uncertainty.
 
 ## 2. Introduction and motivation
 
@@ -28,7 +28,7 @@ This is an individual-stock directional strategy. Its P&L can reflect market exp
 
 ## 4. Data description and processing
 
-The primary input is the user's purchased **Databento XNAS.ITCH, schema MBP-1**, for NVDA and CRWV. MBP-1 contains top-of-book price/size information and event fields; it is not a consolidated NBBO or a full order-level queue. See the [Databento schema documentation](https://databento.com/docs/schemas/mbp-1) and [clock/type conventions](https://databento.com/docs/conventions/common-fields-enums-types). MBO files and earlier queue studies are preserved, but the final strategy uses marketable orders and does not require a new MBO replay.
+The primary input is licensed **Databento XNAS.ITCH, schema MBP-1**, for NVDA and CRWV. MBP-1 contains top-of-book price/size information and event fields; it is not a consolidated NBBO or a full order-level queue. See the [Databento schema documentation](https://databento.com/docs/schemas/mbp-1) and [clock/type conventions](https://databento.com/docs/conventions/common-fields-enums-types). MBO files and earlier queue studies are preserved, but the final strategy uses marketable orders and does not require a new MBO replay.
 
 There are **126 complete expected equity sessions: 84 April–July development sessions and 42 August–September examined-validation sessions**. The existing cache contains one-second feature grids plus normalized per-instrument events. The final workflow verifies exchange-calendar dates, grid monotonicity and duplicates, quote positivity and spread ordering, quote availability at decision time, and two-second quote-age limits. Source feature files and preparation manifests are fingerprinted. The relevant NVDA event partitions contain 383,170,336 records in total. Clock checks use the later of exchange and capture time; invalidations remain in the as-of stream, preventing look-through to an older valid book. No market observations are filled with synthetic prices.
 
@@ -51,35 +51,39 @@ The active repository depends on read-only links to the preserved earlier projec
 
 ## 5. Methodology: mathematical formulation
 
-Let \(m_t=(b_t+a_t)/2\) denote the causally available midpoint at a completed minute endpoint. The frozen opening observation set is **09:31, 09:32, …, 09:45 New York time**. Define
+Let $m_t=(b_t+a_t)/2$ denote the causally available midpoint at a completed minute endpoint. The frozen opening observation set is **09:31, 09:32, …, 09:45 New York time**. Define
 
 $$
 H = \max_{t\in O}m_t,\quad L=\min_{t\in O}m_t,\quad W=10^4\log(H/L).
 $$
 
-The rule requires all 15 opening midpoint anchors and \(W\ge10\) basis points. **This is the high–low of minute-end midpoint samples, not the high–low of all prints or quotes in the first 15 minutes.** Finalization preserves that archived definition rather than silently replacing it with a conventional trade-OHLC range.
+The rule requires all 15 opening midpoint anchors and $W\ge10$ basis points. **This is the high–low of minute-end midpoint samples, not the high–low of all prints or quotes in the first 15 minutes.** Finalization preserves that archived definition rather than silently replacing it with a conventional trade-OHLC range.
 
-The first eligible completed minute after 09:45 and no later than 11:30 is the breakout time \(\tau\). It must have a valid quote no older than two seconds, leave enough scheduled session time for the full hold and liquidation buffer, and satisfy either \(m_\tau>H\) or \(m_\tau<L\). Direction is \(s=+1\) for an upward break and \(s=-1\) for a downward break. Acceptance is evaluated once at \(t=\tau+60\) seconds:
+The first eligible completed minute after 09:45 and no later than 11:30 is the breakout time $\tau$. It must have a valid quote no older than two seconds, leave enough scheduled session time for the full hold and liquidation buffer, and satisfy either $m_\tau>H$ or $m_\tau<L$. Direction is $s=+1$ for an upward break and $s=-1$ for a downward break. Acceptance is evaluated once at $t=\tau+60$ seconds:
 
 $$
-A_t=1\{s=1,\ m_t>H\}+1\{s=-1,\ m_t<L\}.
+A_t=\mathbf{1}_{\{s=1,\,m_t>H\}}+\mathbf{1}_{\{s=-1,\,m_t<L\}}.
 $$
 
 A valid current quote is again required. If acceptance fails, the day is abandoned: the algorithm does **not** search for a later breakout, repeatedly retry entry, or use the subsequent price path to select the better side. At most one entry intent exists in a session.
 
-For sizing, let \(r_j=\log(m_j/m_{j-1})\) on the exact minute grid. The trailing 30-slot estimator is an RMS log-return magnitude, not a demeaned standard deviation:
+For sizing, let $r_j=\log(m_j/m_{j-1})$ on the exact minute grid. The trailing 30-slot estimator is an RMS log-return magnitude, not a demeaned standard deviation:
 
 $$
 \widehat\sigma_t=\sqrt{\frac{1}{n_t}\sum_{j\in V_t}r_j^2},\qquad n_t\ge10.
 $$
 
-\(V_t\) contains the nonmissing returns in the trailing 30 completed minute slots. This estimate includes the current completed minute and is carried forward causally to the second grid. For a maximum holding horizon \(h=1{,}800\) seconds, the sizing distance and integer quantity are
+$V_t$ contains the nonmissing returns in the trailing 30 completed minute slots. This estimate includes the current completed minute and is carried forward causally to the second grid. For a maximum holding horizon $h=1{,}800$ seconds, the sizing distance and integer quantity are
 
 $$
-d_t=\max(0.008,\widehat\sigma_t\sqrt{h/60}),\qquad q_t=\left\lfloor\min\left(75,\frac{10{,}000}{m_t},\frac{25}{m_td_t},0.25\min(B_t,A_t^{size})\right)\right\rfloor.
+d_t=\max(0.008,\widehat\sigma_t\sqrt{h/60}),
+$
+
+$
+q_t=\left\lfloor\min\left(75,\frac{10{,}000}{m_t},\frac{25}{m_td_t},0.25\min(B_t,A_t^{\mathrm{size}})\right)\right\rfloor.
 $$
 
-Here \(B_t,A_t^{size}\) are displayed bid/ask sizes, not the acceptance indicator. A zero quantity means abstention. Full-size displayed liquidity is checked again at order arrival; no partial fill is invented.
+Here $B_t$ and $A_t^{\mathrm{size}}$ are displayed bid/ask sizes, not the acceptance indicator. A zero quantity means abstention. Full-size displayed liquidity is checked again at order arrival; no partial fill is invented.
 
 ## 6. Methodology: signal construction and timing
 
@@ -99,9 +103,9 @@ The examples are the earliest completed long and short sessions in the verified 
 
 ## 7. Methodology: position management and risk
 
-The account denominator is **$25,000**, with a **$25 sizing-risk budget**, **75-share maximum**, **$10,000 exposure cap**, **25% displayed-depth participation**, and **8bp decision-spread cap**. Stops are 80bp and profit targets 160bp, measured from the entry-arrival **quote midpoint**, exactly as in the archived engine. Stops/targets trigger exit intent; they are not guaranteed fill prices. A nominal $25 sizing budget does not cap realized losses after fees, slippage, price gaps or delayed liquidation.
+The account denominator is **\$25,000**, with a **\$25 sizing-risk budget**, **75-share maximum**, **\$10,000 exposure cap**, **25% displayed-depth participation**, and **8bp decision-spread cap**. Stops are 80bp and profit targets 160bp, measured from the entry-arrival **quote midpoint**, exactly as in the archived engine. Stops/targets trigger exit intent; they are not guaranteed fill prices. A nominal \$25 sizing budget does not cap realized losses after fees, slippage, price gaps or delayed liquidation.
 
-The strategy closes on the first stop, target, 1,800-second holding-time trigger or session cutoff. Once an exit intent exists, it persists through subsequent execution attempts. There are no signal-reversal or forecast-based exits. The inherited cutoff is the final cached decision timestamp minus 90 seconds; because that last decision precedes the exchange close by one second, the literal cutoff is 91 seconds before close. This small convention is preserved and documented. Entry is allowed only if the full configured holding period fits before that cutoff. The engine also enforces a $125 daily realized-loss entry cutoff; with one intent per day it is seldom binding.
+The strategy closes on the first stop, target, 1,800-second holding-time trigger or session cutoff. Once an exit intent exists, it persists through subsequent execution attempts. There are no signal-reversal or forecast-based exits. The inherited cutoff is the final cached decision timestamp minus 90 seconds; because that last decision precedes the exchange close by one second, the literal cutoff is 91 seconds before close. This small convention is preserved and documented. Entry is allowed only if the full configured holding period fits before that cutoff. The engine also enforces a \$125 daily realized-loss entry cutoff; with one intent per day it is seldom binding.
 
 All replay sessions end flat. An unresolved liquidation causes the final pipeline to fail rather than silently exclude the date or assign a favorable closing price. Short trades assume borrow availability and pay modeled borrow cost; actual locates are not verified.
 
@@ -111,31 +115,31 @@ All replay sessions end flat. An unresolved liquidation causes the final pipelin
 
 ## 8. Methodology: execution and accounting
 
-For a decision at \(t\), the base arrival is \(t+500\) ms. The simulator uses the latest eligible Nasdaq book state **already observable at arrival**, via backward-as-of matching. Eligible updates are the inherited A/C/M/R book actions or an invalidation; valid trade-only records do not replace that book state. This exact observation convention is retained, not reinterpreted as a consolidated exchange simulation. The book must be valid, its exchange timestamp no older than two seconds at arrival, and the order no larger than 25% of the relevant displayed arrival-side depth. Otherwise the entry is rejected. There is no wait for a convenient subsequent quote update.
+For a decision at $t$, the base arrival is $t+500$ ms. The simulator uses the latest eligible Nasdaq book state **already observable at arrival**, via backward-as-of matching. Eligible updates are the inherited A/C/M/R book actions or an invalidation; valid trade-only records do not replace that book state. This exact observation convention is retained, not reinterpreted as a consolidated exchange simulation. The book must be valid, its exchange timestamp no older than two seconds at arrival, and the order no larger than 25% of the relevant displayed arrival-side depth. Otherwise the entry is rejected. There is no wait for a convenient subsequent quote update.
 
-Long entries buy the ask and short entries sell the bid; exits cross the opposite side. Each execution receives 1bp adverse slippage. Fees are \(f(q)=\max(0.008q,0.35)\) dollars per order. A short position pays 10% annualized borrow on entry notional, prorated by actual holding seconds over 365.25 calendar days. These are explicit modeled assumptions, not verified broker-specific historical commissions, funding terms or locates. Slippage is additional to the crossed spread. No maker rebates, midpoint fills or price improvement are assumed.
+Long entries buy the ask and short entries sell the bid; exits cross the opposite side. Each execution receives 1bp adverse slippage. Fees are $f(q)=\max(0.008q,0.35)$ dollars per order. A short position pays 10% annualized borrow on entry notional, prorated by actual holding seconds over 365.25 calendar days. These are explicit modeled assumptions, not verified broker-specific historical commissions, funding terms or locates. Slippage is additional to the crossed spread. No maker rebates, midpoint fills or price improvement are assumed.
 
-For signed direction \(s\), quantity \(q\), executed entry/exit prices \(P_e,P_x\), and borrow cost \(B\), net round-trip P&L is
+For signed direction $s$, quantity $q$, executed entry/exit prices $P_e,P_x$, and borrow cost $B$, net round-trip P&L is
 
 $$
 \Pi=sq(P_x-P_e)-f_e-f_x-B.
 $$
 
-Entry cash changes by \(-sqP_e-f_e\); inventory becomes \(sq\). Exit cash changes by \(+sqP_x-f_x-B\); inventory returns to zero. Each session's P&L is computed from a fixed starting denominator; profits are not used to compound position sizes. The displayed cumulative equity adds the verified daily cash P&L to $25,000.
+Entry cash changes by $-sqP_e-f_e$; inventory becomes $sq$. Exit cash changes by $+sqP_x-f_x-B$; inventory returns to zero. Each session's P&L is computed from a fixed starting denominator; profits are not used to compound position sizes. The displayed cumulative equity adds the verified daily cash P&L to \$25,000.
 
-Two gross concepts are distinguished. **Executed-price gross P&L** is \(sq(P_x-P_e)\), already including spread and modeled slippage in the prices. **Midpoint-reference gross** uses entry/exit quote midpoints and is only an accounting benchmark. Subtracting crossed spreads, adverse slippage, fees and borrow from that reference reconciles to net. No trade is filled at the midpoint.
+Two gross concepts are distinguished. **Executed-price gross P&L** is $sq(P_x-P_e)$, already including spread and modeled slippage in the prices. **Midpoint-reference gross** uses entry/exit quote midpoints and is only an accounting benchmark. Subtracting crossed spreads, adverse slippage, fees and borrow from that reference reconciles to net. No trade is filled at the midpoint.
 
-The reproducibility workflow reads cached normalized Parquet instead of re-decoding months of DBN data, verifies records, constructs minute features, generates signals, replays five fixed cases, exports cash/inventory and order audits, and reconciles against historical fills. All archived fill clocks, side and share counts must match exactly; numerical prices/costs use a tolerance of $10^{-8}$. Raw-data preparation remains available separately through the original pipeline.
+The reproducibility workflow reads cached normalized Parquet instead of re-decoding months of DBN data, verifies records, constructs minute features, generates signals, replays five fixed cases, exports cash/inventory and order audits, and reconciles against historical fills. All archived fill clocks, side and share counts must match exactly; numerical prices/costs use a tolerance of \$10^{-8}$. Raw-data preparation remains available separately through the original pipeline.
 
 ## 9. Experimental design
 
-The selected rule was not an ex-ante independent test. Earlier work had already examined April–July development, August–September exploratory validation and October–November historical evaluation. The autonomous continuation screened 37 signal configurations, including two drift baselines, and evaluated 14 event-replay arms before six explicit sizing/capacity replays. The chosen $25-risk acceptance rule emerged adaptively. The finalization stage fixes it and reproduces its output without a new search.
+The selected rule was not an ex-ante independent test. Earlier work had already examined April–July development, August–September exploratory validation and October–November historical evaluation. The autonomous continuation screened 37 signal configurations, including two drift baselines, and evaluated 14 event-replay arms before six explicit sizing/capacity replays. The chosen \$25-risk acceptance rule emerged adaptively. The finalization stage fixes it and reproduces its output without a new search.
 
-The earlier NVDA–CRWV lead–lag and short-horizon order-flow models did not produce consistent after-cost prediction. Reversal/dislocation studies lacked adequate stable fills; cointegration did not establish a durable equilibrium. A positive continuation result depended on quote-wait trade membership and lost under arrival-state IOC. The existing studies and failed configurations remain archived rather than omitted from the narrative. They explain why the final project emphasizes execution and uncertainty instead of fitting another complex forecasting model.
+The earlier NVDA–CRWV lead–lag and short-horizon order-flow models did not produce consistent after-cost prediction. Reversal/dislocation studies lacked adequate stable fills; cointegration did not establish a durable equilibrium. A positive continuation result depended on quote-wait trade membership and lost under arrival-state IOC. The existing studies and failed configurations remain archived rather than omitted from the narrative. They explain why this study emphasizes execution and uncertainty instead of fitting another complex forecasting model.
 
 April–July results are called **development**; August–September results are **examined validation**. Neither is a pristine holdout for this selected strategy. October–November is preserved as previously examined history and is not newly replayed or relabeled as clean final evidence. Only genuinely new sessions could support a subsequent forward test.
 
-The simple opening-range baseline is an ablation of the acceptance rule, using the same $25 risk, horizon, stop/target, cost model and 500ms IOC. It is a requested comparison, not a newly optimized alternative. All other robustness cases change only prespecified execution assumptions.
+The simple opening-range baseline is an ablation of the acceptance rule, using the same \$25 risk, horizon, stop/target, cost model and 500ms IOC. It is a requested comparison, not a newly optimized alternative. All other robustness cases change only prespecified execution assumptions.
 
 ![12_research_funnel](../results/figures/12_research_funnel.png)
 
@@ -160,7 +164,7 @@ The simple opening-range baseline is an ablation of the acceptance rule, using t
 | Mean daily net: CI low (USD) | -0.444 |
 | Mean daily net: CI high (USD) | 2.567 |
 
-Sharpe is \(\sqrt{252}\) times mean daily fixed-capital P&L divided by its sample standard deviation (ddof=1), including idle sessions. It is not a forecast or a long-run risk-adjusted alpha estimate. The maximum drawdown is computed from cumulative **daily-close** equity, not from intraday marked positions. Profit factor uses net winning versus losing trade sums. Net return is the actual sample P&L divided by fixed capital; it is not an annualized return.
+Sharpe is $\sqrt{252}$ times mean daily fixed-capital P&L divided by its sample standard deviation (ddof=1), including idle sessions. It is not a forecast or a long-run risk-adjusted alpha estimate. The maximum drawdown is computed from cumulative **daily-close** equity, not from intraday marked positions. Profit factor uses net winning versus losing trade sums. Net return is the actual sample P&L divided by fixed capital; it is not an annualized return.
 
 ![03_gross_net_pnl](../results/figures/03_gross_net_pnl.png)
 
@@ -168,9 +172,9 @@ Sharpe is \(\sqrt{252}\) times mean daily fixed-capital P&L divided by its sampl
 
 ![04_equity_drawdown](../results/figures/04_equity_drawdown.png)
 
-*Equity uses a fixed $25,000 capital base; drawdown is measured at session closes and does not bound intraday losses.*
+*Equity uses a fixed \$25,000 capital base; drawdown is measured at session closes and does not bound intraday losses.*
 
-The pooled return conceals substantial variation across months. April and July contributed the largest monthly gains, whereas June and August were loss-making. Consequently, the cumulative equity curve should not be interpreted as evidence of uniform performance across the sample. Table below reports the monthly breakdown.
+The pooled return conceals substantial variation across months. April and July contributed the largest monthly gains, whereas June and August were loss-making. Consequently, the cumulative equity curve should not be interpreted as evidence of uniform performance across the sample. The table below reports the monthly breakdown.
 
 | period | trades | net_pnl | fees | win_rate |
 | --- | --- | --- | --- | --- |
@@ -189,7 +193,7 @@ The pooled return conceals substantial variation across months. April and July c
 
 *Net dollar P&L distribution for all 73 base-case round trips; observations are not assumed IID.*
 
-A particularly notable feature of the results is the asymmetry between long and short trades. Although the signal is symmetric by construction and the number of trades is similar in each direction, short positions account for $129.375 of the $131.521 total net P&L. Long positions contribute only $2.146. This raises the question of whether the observed continuation effect is conditional on direction or market conditions, but the present experiment does not identify the mechanism. The directional breakdown is reported below.
+A particularly notable feature of the results is the asymmetry between long and short trades. Although the signal is symmetric by construction and the number of trades is similar in each direction, short positions account for \$129.375 of the \$131.521 total net P&L. Long positions contribute only \$2.146. This raises the question of whether the observed continuation effect is conditional on direction or market conditions, but the present experiment does not identify the mechanism. The directional breakdown is reported below.
 
 | direction | trades | net_pnl | win_rate | mean_holding_seconds | mean_entry_notional |
 | --- | --- | --- | --- | --- | --- |
@@ -204,7 +208,7 @@ A particularly notable feature of the results is the asymmetry between long and 
 
 *Midpoint-reference gross is an accounting benchmark only; every simulated fill crosses a quoted bid or ask.*
 
-These directional components are descriptive; no long-only or short-only strategy was selected using them in finalization. The largest three net trades contribute $113.52, a concentration diagnostic rather than a reason to remove them. The model produces positive pooled net cash, but the modest dollar result and negative months limit an economic claim.
+These directional components are descriptive; no long-only or short-only strategy was selected using them in finalization. The largest three net trades contribute \$113.52, a concentration diagnostic rather than a reason to remove them. The model produces positive pooled net cash, but the modest dollar result and negative months limit an economic claim.
 
 ## 11. Execution sensitivity and robustness
 
@@ -239,7 +243,7 @@ Changing latency alters which orders have sufficient observable depth and can af
 
 The pooled doubled-cost result is positive, yet examined-validation P&L is negative. A claim that the strategy is robust to costs based only on the pooled total would conceal this failure.
 
-The central comparison for the signal itself is whether confirmation adds value relative to immediate entry. The confirmed strategy produces $49.678 more net P&L than the simple breakout baseline while completing 28 fewer trades. This is consistent with the possibility that filtering signals reduces unproductive turnover, although changes in entry prices, quantities and trade membership prevent isolating that mechanism. The paired block-bootstrap interval for the mean daily difference includes zero in every reported period, so the observed improvement cannot establish a reliable advantage.
+The central comparison for the signal itself is whether confirmation adds value relative to immediate entry. The confirmed strategy produces \$49.678 more net P&L than the simple breakout baseline while completing 28 fewer trades. This is consistent with the possibility that filtering signals reduces unproductive turnover, although changes in entry prices, quantities and trade membership prevent isolating that mechanism. The paired block-bootstrap interval for the mean daily difference includes zero in every reported period, so the observed improvement cannot establish a reliable advantage.
 
 | period | acceptance_net | simple_breakout_net | net_difference | paired_mean_ci_low | paired_mean_ci_high |
 | --- | --- | --- | --- | --- | --- |
@@ -249,13 +253,13 @@ The central comparison for the signal itself is whether confirmation adds value 
 
 ![11_baseline](../results/figures/11_baseline.png)
 
-*The simple first-breakout baseline uses the same $25 risk budget, quotes, hold, exits and 500 ms costs, with no acceptance wait.*
+*The simple first-breakout baseline uses the same \$25 risk budget, quotes, hold, exits and 500 ms costs, with no acceptance wait.*
 
 Acceptance changes entry times, position sizes and which sessions trade, so the difference is not a causal estimate of the value of waiting one minute. The baseline and final strategy were both part of examined research history.
 
 ## 12. Statistical uncertainty and multiple-testing limitations
 
-A moving-block bootstrap resamples consecutive **five-session blocks**, including flat days, with 2,000 replicates and seed 20261123. The primary 95% interval for mean daily net is [$-0.444, $2.567], which includes zero. This is a marginal, descriptive interval conditional on a selected strategy; it does not undo selection. Within each strategy there is at most one trade per day and no overnight position, limiting mechanical overlapping-trade outcomes. Serial dependence across sessions and shared observations across variants remain.
+A moving-block bootstrap resamples consecutive **five-session blocks**, including flat days, with 2,000 replicates and seed 20261123. The primary 95% interval for mean daily net is [\$-0.444, \$2.567], which includes zero. This is a marginal, descriptive interval conditional on a selected strategy; it does not undo selection. Within each strategy there is at most one trade per day and no overnight position, limiting mechanical overlapping-trade outcomes. Serial dependence across sessions and shared observations across variants remain.
 
 The research archive also reports a joint centered max-statistic block bootstrap over 43 development portfolios, with no persuasive current-library rejection. That adjustment cannot reconstruct unrecorded or earlier searches, turn adaptive validation into untouched data, or provide a project-wide familywise guarantee. [Bailey and López de Prado](https://davidhbailey.com/dhbpapers/deflated-sharpe.pdf) explain why selecting the largest Sharpe inflates apparent performance; [Bailey and coauthors](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf) formalize backtest-overfitting concerns. No new deflated-Sharpe or PBO estimate is asserted when the complete historical search process is not known.
 
@@ -273,7 +277,7 @@ The methodological value of the project lies in making these assumptions explici
 
 ## 14. Conclusion
 
-The frozen NVDA opening-range acceptance strategy earns **$131.52 after modeled costs** over the examined April–September 2026 sample, and its full replay matches the archived strategy. It is a complete, configurable and reproducible trading algorithm with explicit risk, causal timing, marketable execution and cash/inventory accounting.
+The frozen NVDA opening-range acceptance strategy earns **\$131.52 after modeled costs** over the examined April–September 2026 sample, and its full replay matches the archived strategy. It is a complete, configurable and reproducible trading algorithm with explicit risk, causal timing, marketable execution and cash/inventory accounting.
 
 It is **not proven alpha**. The mean-P&L interval crosses zero, June and August lose money, and examined validation fails doubled-cost stress. The appropriate conclusion is a positive historical result with limited statistical and practical support, not a recommendation for live deployment. The project demonstrates how economic hypotheses, precise execution mechanics and honest failure reporting can produce an academically useful trading study even when reliable profitability remains unconfirmed.
 
@@ -293,7 +297,7 @@ It is **not proven alpha**. The mean-P&L interval crosses zero, June and August 
 
 ## 16. Additional frozen-strategy historical evaluation: October–November 2026
 
-The unchanged frozen NVDA rule was evaluated on **37/37 available sessions, October 1–November 20, 2026**. It earned **$124.78 net (0.499%)** on **20 trades**, versus $131.52 on 73 trades in the previously explored April–September sample. Later daily Sharpe is **4.18** and maximum daily-close drawdown is **0.103%**. The 5-session daily-block-bootstrap 95% interval for mean daily P&L is **[$-1.14, $6.26]**. Doubled fees and slippage produce **$102.95** later-period net. October–November was previously examined for other hypotheses: this is a **strategy-frozen historical evaluation, not a pristine independent research-program holdout**. No entry, exit, sizing or cost parameter was changed.
+The unchanged frozen NVDA rule was evaluated on **37/37 available sessions, October 1–November 20, 2026**. It earned **\$124.78 net (0.499%)** on **20 trades**, versus \$131.52 on 73 trades in the previously explored April–September sample. Later daily Sharpe is **4.18** and maximum daily-close drawdown is **0.103%**. The 5-session daily-block-bootstrap 95% interval for mean daily P&L is **[\$-1.14, \$6.26]**. Doubled fees and slippage produce **\$102.95** later-period net. October–November was previously examined for other hypotheses: this is a **strategy-frozen historical evaluation, not a pristine independent research-program holdout**. No entry, exit, sizing or cost parameter was changed.
 
 | period | sessions | trades | net_pnl | sharpe | max_drawdown |
 | --- | --- | --- | --- | --- | --- |
@@ -316,4 +320,4 @@ The unchanged frozen NVDA rule was evaluated on **37/37 available sessions, Octo
 
 *Four prespecified execution scenarios; no strategy retuning.*
 
-The full coverage, uncertainty, concentration and trade-level analysis is in [FINAL_HOLDOUT_EVALUATION.md](FINAL_HOLDOUT_EVALUATION.md). Percentage returns use the original $25,000 fixed capital; drawdown is daily-close, not intraday. See that report for an explicit assessment of generalization rather than interpreting positive selected historical P&L as proof of alpha.
+The full coverage, uncertainty, concentration and trade-level analysis is in [FINAL_HOLDOUT_EVALUATION.md](FINAL_HOLDOUT_EVALUATION.md). Percentage returns use the original \$25,000 fixed capital; drawdown is daily-close, not intraday. See that report for an explicit assessment of generalization rather than interpreting positive selected historical P&L as proof of alpha.
