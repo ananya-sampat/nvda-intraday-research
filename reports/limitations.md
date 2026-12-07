@@ -1,11 +1,13 @@
-# Final-project limitations
+# Research limitations
 
-- The strategy was selected after extensive adaptive research. All historical periods are examined; none is a pristine final holdout. Positive historical profit does not establish alpha.
-- Only 73 primary trades across 126 sessions are available. The 95% block-bootstrap interval for mean daily P&L includes zero. June and August lose money; examined August–September loses money under doubled explicit costs.
-- Nasdaq venue MBP-1 is not consolidated NBBO. The arrival-state IOC approximation has no order acknowledgement, routing, queue, market impact or matching-engine reconstruction. Quoted depth is not guaranteed executable depth. Slippage, fees and short borrow are modeled assumptions; locate availability is assumed.
-- Signals use minute-end midpoint samples, not true intraminute OHLC extrema. The $25 nominal risk budget is not a guaranteed loss cap; gaps, spread and latency can increase realized losses. Maximum drawdown is measured at daily closes and understates intraday risk.
-- Both signal and execution clocks are causal under the captured records, but receive timestamps are not the investor's actual production connection latency. Reused historical cost and latency scenarios are sensitivity checks, not independent confirmations.
-- Licensed raw data, detailed private ledgers and caches cannot be distributed here. Users must obtain their own license. Derived charts also require review under the applicable agreement before public redistribution.
-- In this execution sandbox Jupyter kernel socket binding is denied. All five notebooks were executed in isolated IPython processes with real outputs and nbformat validation. Standard notebook kernels remain available outside this restriction.
+The central limitation is strategy selection. The opening-range rule emerged from an adaptive sequence of experiments, and both the April–September and October–November periods were previously examined. The later evaluation held the strategy fixed, but it does not constitute a genuinely independent holdout for the broader research program.
 
-The complete discussion and numerical uncertainty are in [FINAL_REPORT.md](FINAL_REPORT.md). Historical limitations are preserved in `archive/pre_final_documentation/`.
+The initial sample contains 73 completed trades across 126 sessions; the later sample contains 20 across 37 sessions. The primary five-session block-bootstrap intervals for mean daily net P&L include zero in both periods. The initial sample has two losing months and fails doubled-cost stress in August–September. The later sample remains positive under doubled fees and slippage, but its gains are concentrated in November and a few winning trades. These observations limit claims about a stable expected return.
+
+The execution model is conditional on Nasdaq venue MBP-1 quotes rather than consolidated NBBO. Displayed depth does not guarantee a live fill. Routing, hidden liquidity, matching-engine behavior, additional market impact, broker-specific fees and actual short locates are not independently verified. The modeled receive and arrival clocks do not establish a production connection's latency.
+
+The opening range consists of sampled minute-end midpoints, not full intraminute OHLC extremes. The nominal $25 sizing budget is not a guaranteed loss cap, and daily-close drawdown does not capture intraday marked risk.
+
+The raw licensed market data and detailed private ledgers are not distributed. Independent replay requires appropriate licensed inputs. The original notebook execution used isolated IPython processes because Jupyter kernel sockets were unavailable; saved outputs and notebook schemas were validated.
+
+For the full analysis, see the [research paper](FINAL_REPORT.pdf), [extended report](FINAL_REPORT.md) and [later evaluation](FINAL_HOLDOUT_EVALUATION.md). Earlier limitations remain preserved in the [archive](../archive/pre_final_documentation/).

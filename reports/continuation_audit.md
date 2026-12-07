@@ -1,7 +1,8 @@
 # Audit of NVDA-confirmed CRWV continuation
 
-**The +$37.83 result reproduced, but it did not survive the execution audit
-as a credible net edge.** Different completed trades account for 80% of
+The preceding continuation study reported a small positive result when an NVDA direction filter was added. I wanted to understand whether this was attributable to the signal or to the execution convention. In particular, changing latency can alter which orders are filled, rather than merely changing the prices of identical trades.
+
+**The +$37.83 result reproduced, but it did not survive the execution audit as a credible net edge.** Different completed trades account for 80% of
 the difference between 100 ms and 500 ms. With an arrival-state immediate
 execution rule, both latencies were negative. The audit found no future
 inputs or invalid fills under the originally specified mechanics. The

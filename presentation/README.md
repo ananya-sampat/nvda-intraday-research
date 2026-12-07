@@ -1,14 +1,14 @@
-# Final-project presentation materials
+# Research figures and supplementary results
 
 **NVDA 15-Minute Opening Range Breakout with One-Minute Acceptance Confirmation**
 
-The project turns an exploratory rule into a reconciled algorithm and transparent execution study. The frozen range is the high–low of 09:31–09:45 minute-end midpoint observations. The next-minute price must remain outside the first breached boundary. One entry intent per day; both directions; $25 sizing risk, 80bp stop, 160bp target and 30-minute maximum hold. Fills cross Nasdaq venue quotes after 500ms with depth, freshness, fee, slippage and borrow assumptions.
+These figures and tables accompany the opening-range research paper and provide additional detail on the signal, execution assumptions and empirical results. The frozen range is the high–low of 09:31–09:45 minute-end midpoint observations. The next-minute price must remain outside the first breached boundary. One entry intent per day; both directions; $25 sizing risk, 80bp stop, 160bp target and 30-minute maximum hold. Fills cross Nasdaq venue quotes after 500ms with depth, freshness, fee, slippage and borrow assumptions.
 
 Verified pooled result: **$131.52 net**, **73 trades**, **0.526%** on $25,000, daily Sharpe **1.55**, maximum daily-close drawdown **0.299%**. Mean-daily-net 95% block-bootstrap interval **[$-0.44, $2.57]** crosses zero. June and August lose money. Examined August–September net **$17.66** becomes **$-11.83** under doubled costs.
 
 All periods have been examined; strategy and risk size were selected through extensive research. Positive historical P&L is verified, but reliable alpha is not. Venue BBO is not NBBO, short locates are assumed, and daily-close drawdown understates intraday risk. No live deployment is recommended from this evidence.
 
-The `figures/` directory contains high-resolution PNGs ready to insert into your own slides. `tables/` contains the complete verified numerical summary and robustness comparisons. No slide deck or presentation script is provided. Read [the final report](../reports/FINAL_REPORT.md) and [repository README](../README.md) for definitions, provenance and reproduction commands. These are derived licensed-data outputs; no bulk market observations or credentials are included.
+The `figures/` directory contains high-resolution charts for the initial and later evaluations. `tables/` contains the complete verified numerical summary and robustness comparisons. Read the [research paper](../reports/FINAL_REPORT.pdf), [extended technical report](../reports/FINAL_REPORT.md) and [reproduction guide](../REPRODUCIBILITY.md) for definitions and provenance. These are derived licensed-data outputs; no bulk market observations or credentials are included.
 
 <!-- FROZEN_LATER_EVALUATION -->
 

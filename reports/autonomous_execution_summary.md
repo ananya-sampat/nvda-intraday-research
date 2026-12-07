@@ -1,13 +1,19 @@
-# Autonomous research execution summary
+# Exploratory strategy search: experiment summary
 
-Completed 37 signal configurations (35 mechanism configurations plus two drift baselines), then six capacity replays across 84 development and 42 reused validation sessions. Both stocks were screened; shortlisted configurations used event-level arrival-state IOC at 100/500/1000 ms plus doubled explicit costs and long-only diagnostics. October–November remains previously examined history; no genuine forward data were used.
+This note records the stage of the research that led to the NVDA opening-range confirmation rule. It predates the reconciled replay and later historical evaluation; see the [research paper](FINAL_REPORT.pdf) for the current account.
 
-The paper candidate, NVDA opening-range acceptance at $25 risk/trade, earned +$131.52 on 73 trades at 500 ms across pooled April–September, Sharpe 1.55, maximum daily-close drawdown -0.299% on $25,000. Its mean daily 95% block-bootstrap interval [-$0.44,+$2.57] spans zero. Reused validation net was +$17.66, becoming -$11.83 under doubled costs. June and August lost money. Positive selected historical P&L does not establish profitable alpha.
+The search compared 37 signal configurations (35 mechanism-based configurations and two drift baselines) across NVDA and CRWV, followed by six sizing and capacity replays. The sample comprised 84 April–July development sessions and 42 previously examined August–September validation sessions. Shortlisted rules were evaluated at 100, 500 and 1,000 ms using arrival-state IOC execution, alongside doubled-cost and long-only diagnostics.
 
-All 56 tests passed, 0 failures. Standalone paper replay matched a completed research trade exactly, including integer-nanosecond clocks and shares; fees, borrow and net cash reconcile. Current-search development max-statistic bootstrap compares 43 daily portfolios; minimum adjusted p=0.9780. This correction cannot remove the older/adaptive search history.
+The strongest selected pooled candidate was NVDA's 15-minute opening-range breakout with one-minute confirmation and a nominal $25 risk budget. It earned $131.52 after modeled costs across 73 trades at 500 ms. Its annualized daily Sharpe was 1.55 and maximum daily-close drawdown was 0.299% on $25,000 fixed capital. However, the five-session block-bootstrap interval for mean daily net P&L was −$0.44 to $2.57, June and August lost money, and doubling explicit costs reversed August–September net P&L from $17.66 to −$11.83.
 
-Generated: machine-readable experiment registry (57 stage records), separate source-backed legacy registry, leaderboard CSV, capacity-period metrics, source-hashed paper freeze, four diagnostic PNGs, notebook 06, report, pinned cached-data requirements and one-command checkpointed loop. Failures include an initial missing spread feature in the projected read and an uninitialized refinement context in the capacity worker; both were fixed before publishing affected per-session results, with logs retained. No synthetic fallback or new paid dataset was used.
+The joint maximum-statistic bootstrap compared 43 development portfolios; the smallest adjusted p-value was 0.9780. This does not account for the full earlier adaptive search. No independent positive expected return was established.
 
-The original project is preserved at Documents/nvda-crwv-hft. This writable continuation is Documents/Projects/nvda-crwv-hft, with read-only source-data/prior-result links. Do not write preparation outputs through those links. Final policy: **NO_TRADE for live deployment; frozen paper candidate only**. No research process is claimed to continue after this execution ends.
+## Implementation and provenance
 
-Reproduce/resume: `PYTHONPATH=src python scripts/run_research_loop.py --budget-seconds 1200 --workers 2`. Installation and diagnostic/forward replay instructions are in README.md. New-session forward mode rejects all dates through November 20, 2026 and reserves subsequent evaluation dates against repeated forward labeling.
+At this stage, 56 tests passed. A standalone replay matched an archived trade's clocks, quantity and accounting. Later validation expanded the suite to 67 and then 74 passing tests. The experiment registry contains 57 stage records, alongside the legacy registry and leaderboard. Early engineering issues involving a missing spread feature and uninitialized refinement context were resolved before affected results were published; the original records remain available.
+
+The historical search used licensed cached data, checkpointed automated experiment execution and read-only inputs. It did not use synthetic replacement prices or request additional paid data. The selected candidate was retained for research evaluation, not live trading.
+
+## Reproduction
+
+The historical search entry point is `PYTHONPATH=src python scripts/run_research_loop.py --budget-seconds 1200 --workers 2`. It performs exploratory search and can regenerate historical artifacts; use a separate checkout. For the fixed-rule replay, use the [reproduction guide](../REPRODUCIBILITY.md). Forward mode rejects dates through November 20, 2026, which were already examined.

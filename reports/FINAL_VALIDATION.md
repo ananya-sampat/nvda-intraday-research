@@ -1,6 +1,6 @@
-# Final implementation and execution audit
+# April–September replay: validation record
 
-The final active repository is `/Users/ananyasampat/Documents/Projects/nvda-crwv-hft`. The original `~/Documents/nvda-crwv-hft` is preserved; licensed data are read through ignored links, not copied or modified. Pre-final source and notebooks remain in `archive/`. No new strategy search, retuning, Git commit or remote push was performed.
+This record documents the original 126-session replay and its verification, before the later historical evaluation and editorial revisions. Licensed inputs were accessed through local read-only links; historical code and records remain available in the archive and Git history. No strategy search or retuning occurred during this replay.
 
 ## Actual execution
 
@@ -20,11 +20,11 @@ Original midpoint-reference gross P&L is **$225.705**; it is not a simulated mid
 
 ## Final checks
 
-**67 pytest tests passed.** Ruff lint and formatting pass for all 106 current Python files. Tests include causal features, legacy execution safeguards, exact sampled-range equivalence, future perturbations, failed-acceptance abstention, and both long/short cash and inventory accounting.
+**67 pytest tests passed at this stage.** The subsequent October–November validation recorded 74 passing tests. Ruff lint and formatting pass for all 106 current Python files. Tests include causal features, legacy execution safeguards, exact sampled-range equivalence, future perturbations, failed-acceptance abstention, and both long/short cash and inventory accounting.
 
-All five numbered notebooks execute with real saved artifacts and have nbformat validation. This sandbox denies Jupyter kernel socket binding, so execution used a separate IPython process per notebook, capturing real rich outputs. This limitation is explicit; there are no fabricated notebook outputs. Standard kernels can run outside the sandbox.
+All five numbered notebooks execute with real saved artifacts and have nbformat validation. The original execution environment did not permit Jupyter kernel sockets, so each notebook ran in a separate IPython process with saved rich outputs. This limitation is explicit; there are no fabricated notebook outputs. Standard kernels can run outside the sandbox.
 
-All 15 final figures and all 15 PDF pages were rendered and visually inspected. Final Markdown local links and figure references resolve. The presentation folder contains 10 selected charts and four verified summary tables. The public source manifest is `results/final/source_manifest.json`; original replay fingerprints remain in the local full provenance record. `results/final/finalization.log` records the successful complete artifact-regeneration/check command.
+At this stage, all 15 generated figures and the 15-page generated PDF were rendered and visually inspected. The current public PDF is a separate nine-page manuscript. Final Markdown local links and figure references resolve. The presentation folder contains 10 selected charts and four verified summary tables. The public source manifest is `results/final/source_manifest.json`; original replay fingerprints remain in the local full provenance record. `results/final/finalization.log` records the successful complete artifact-regeneration/check command.
 
 ## Scientific limitations
 
@@ -32,4 +32,4 @@ No untouched forward period was evaluated. April–September is examined history
 
 ## Reproduction
 
-Install `requirements-final.txt` and the package as shown in the root README. Supply the licensed prepared cache, then run `python scripts/finalize_project.py --workers 2`. The verified sandbox command uses `--reuse-replay --notebook-backend ipython --pdf-python /path/to/python-with-reportlab`. The reuse path verifies input/config fingerprints and archived trades before rebuilding artifacts. With independently supplied data and no private archived ledger, use explicit `python -m ai_hft.final_project --no-archive` for numerical replay; the frozen narrative generator refuses to assert original archive reconciliation in that mode.
+Install `requirements-final.txt` and the package as shown in the [reproduction guide](../REPRODUCIBILITY.md). Supply the licensed prepared cache, then run `python scripts/finalize_project.py --workers 2`. The verified sandbox command uses `--reuse-replay --notebook-backend ipython --pdf-python /path/to/python-with-reportlab`. The reuse path verifies input/config fingerprints and archived trades before rebuilding artifacts. With independently supplied data and no private archived ledger, use explicit `python -m ai_hft.final_project --no-archive` for numerical replay; the frozen narrative generator refuses to assert original archive reconciliation in that mode.

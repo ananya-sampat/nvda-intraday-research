@@ -1,6 +1,6 @@
 # CRWV passive-entry feasibility
 
-This report predates the new data delivery. See the [real MBO follow-up](passive_mbo.md).
+Earlier marketable-entry tests suggested that spread costs were a major obstacle. A natural alternative was to investigate whether resting orders could reduce that cost. This report examines what the available top-of-book data can establish about passive placement, and why order-level information is needed to evaluate actual queue fills. See the [subsequent MBO study](passive_mbo.md).
 
 The downloaded files support a pre-fill quote check and a spread-cost
 sensitivity. Historical passive fills, queue position, and passive net

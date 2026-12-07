@@ -1,7 +1,9 @@
-# Strategy evaluation
+# Early CRWV order-flow and lead–lag evaluation
+
+This report documents an earlier experiment, before the research shifted to NVDA opening-range confirmation. Its results should not be confused with the current NVDA strategy.
 
 The 60-second CRWV order-flow Ridge with NVDA features lost **$13.24 net** on 10
-completed trades across 37 untouched sessions. Gross midpoint P&L was
+completed trades across 37 sessions that were held back for this particular early experiment. Gross midpoint P&L was
 **−$4.31** and the modeled spread, slippage and commission totaled **$8.93**.
 All base-case trades were in November. The strategy also lost money under
 the optimistic zero-latency benchmark.
@@ -77,9 +79,9 @@ least 30 base-case trades, and full liquidation. The fallback ranked active
 candidates with full liquidation ahead of inactive candidates. This was the
 only one with a completed validation trade and it lost $0.67.
 
-## Untouched evaluation
+## Historical evaluation of the frozen CRWV model
 
-2026-10-01 through 2026-11-20. The evidence did not establish credible after-cost profitability.
+October 1 through November 20, 2026. These dates were subsequently part of the broader research history and are not an independent holdout for the later NVDA strategy. The evidence did not establish credible after-cost profitability.
 
 | scenario | sessions | trades | net_pnl | net_return | sharpe | sortino | max_drawdown | profit_factor | win_rate |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

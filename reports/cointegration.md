@@ -1,7 +1,8 @@
 # NVDA–CRWV cointegration study
 
-**The study did not establish a stable linear or nonlinear cointegrating
-relationship.** The pair exhibited positive intraday return correlation
+A positive return correlation is not the same as a stable relationship between price levels. I wanted to investigate whether the economic connection between NVDA and CRWV could support a mean-reverting spread, rather than simply a short-lived directional signal. A useful cointegrating relation would require a combination of the two price series whose deviations are sufficiently stable to model across periods.
+
+**The study did not establish a stable linear or nonlinear cointegrating relationship.** The pair exhibited positive intraday return correlation
 and some validation-period convergence after large gaps. That convergence
 occurred entirely on the same side of a development equilibrium that had
 already shifted. The prespecified gate for a pairs or CRWV-only execution

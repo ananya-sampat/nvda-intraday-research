@@ -1,5 +1,7 @@
 # Executable trade-outcome study
 
+The earlier forecasting models used future midpoint returns as labels. But a midpoint prediction does not directly represent the P&L of an executable trade with stops, targets and costs. This experiment explores whether training on simulated trade outcomes instead of midpoint returns makes the forecasting objective better aligned with the eventual trading decision.
+
 Neither path-dependent model identified a tradable edge in the existing
 15-minute CRWV liquidity-shock reversal. Both abstained at 100 ms in both
 validation months. Path Ridge completed one trade at 500 ms and lost $2.77.

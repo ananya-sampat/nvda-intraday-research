@@ -1,6 +1,6 @@
 # Repository guide
 
-Start with [the README](README.md), then choose the relevant entry point.
+Start with [the README](README.md) or the [nine-page research paper](reports/FINAL_REPORT.pdf). The [research history](reports/README.md) explains how the earlier experiments led to the final rule.
 
 | Area | Entry point |
 |---|---|
@@ -18,7 +18,7 @@ The research code and original validation manifests are intentionally unchanged.
 
 ## Publication and historical integrity
 
-The original publication scripts regenerate README.md. Before running the full publication pipeline, preserve this portfolio README or run in a separate checkout. The historical publication hash for README.md describes the original artifact, not this revised portfolio page. Do not overwrite historical manifests just to make documentation hashes match. The [reproduction guide](REPRODUCIBILITY.md) preserves the original technical instructions.
+The original publication scripts regenerate the README, Markdown reports and PDF. Before running the full publication pipeline, preserve this portfolio README or run in a separate checkout. The historical publication hash for README.md describes the original artifact, not this revised portfolio page. Do not overwrite historical manifests just to make documentation hashes match. The [reproduction guide](REPRODUCIBILITY.md) preserves the original technical instructions.
 
 ## Published research paper
 

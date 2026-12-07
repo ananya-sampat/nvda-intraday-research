@@ -1,6 +1,8 @@
 # Technical reference and reproducibility
 
-This is the original generated research README, preserved as a technical reference for the frozen publication. Its historical validation claims refer to the original run.
+This guide describes how to reproduce the historical research in `nvda-intraday-research`. The numerical results and validation claims refer to the original runs.
+
+**Before reproducing:** use a separate checkout. The original publication pipeline regenerates the README, Markdown reports and an older PDF. The nine-page December 2026 manuscript is the current [published paper](reports/FINAL_REPORT.pdf); its historical predecessor remains in Git history. Do not overwrite original validation hashes to match edited documentation.
 
 ### An execution-aware intraday trading study
 
@@ -23,7 +25,13 @@ Initial NVDA–CRWV lead–lag, reversal, dislocation, passive-entry and cointeg
 
 For midpoint $m_t$, trailing RMS $\widehat\sigma_t$, horizon $h=1800$ seconds and displayed sizes $B_t,A_t$:
 
-$$d_t=\max(0.008,\widehat\sigma_t\sqrt{h/60}),\quad q_t=\left\lfloor\min\left(75,10000/m_t,25/(m_td_t),0.25\min(B_t,A_t)\right)\right\rfloor.$$
+$$
+d_t=\max(0.008,\widehat\sigma_t\sqrt{h/60}),
+$$
+
+$$
+q_t=\left\lfloor\min\left(75,10000/m_t,25/(m_td_t),0.25\min(B_t,A_t)\right)\right\rfloor.
+$$
 
 For side $u\in\{-1,+1\}$, executed prices $P_e,P_x$, fees $f_e,f_x$ and borrow $b$, net P&L is $u q(P_x-P_e)-f_e-f_x-b$. The $25 budget sizes exposure; it is not a guaranteed maximum realized loss.
 
@@ -35,9 +43,9 @@ The implementation is [opening_range.py](src/ai_hft/strategy/opening_range.py); 
 
 Purchased Databento **XNAS.ITCH MBP-1** for NVDA and CRWV supplies normalized event records and causal one-second features. MBO and earlier queue studies remain preserved but are not needed for this marketable-order final strategy. Nasdaq BBO is venue-specific, not NBBO. Availability uses the later of exchange/capture clocks; invalidations prevent stale look-through.
 
-The final replay verifies all 126 expected sessions, quote/clock validity, source fingerprints and flat closing inventory. It exactly reconciles archived trade membership, side, shares and integer-nanosecond fill clocks; prices/costs reconcile within $1e-8. No raw data are modified or unnecessarily copied. [Reconciliation output](results/final/reconciliation.json) records the checks.
+The final replay verifies all 126 expected sessions, quote/clock validity, source fingerprints and flat closing inventory. It exactly reconciles archived trade membership, side, shares and integer-nanosecond fill clocks; prices/costs reconcile within $10^{-8}$ dollars. No raw data are modified or unnecessarily copied. [Reconciliation output](results/final/reconciliation.json) records the checks.
 
-On this machine the active repository is `~/Documents/Projects/nvda-crwv-hft`. The preserved earlier project is `~/Documents/nvda-crwv-hft`. The active `data/raw` and `data/processed` links are inputs only; new preparation must use a separate writable destination. The final replay reads existing cached Parquet to avoid decoding months of DBN files again.
+In the original research environment, `data/raw` and `data/processed` were read-only links to licensed local inputs. For an independent checkout, configure a separate writable data preparation destination. The replay reads cached Parquet to avoid re-decoding the raw DBN files.
 
 ## Repository organization
 
@@ -52,12 +60,12 @@ notebooks/01_...05_...            Executed final research narrative
 results/final/tables/             Shareable numerical summaries
 results/final/private/            Private derived ledgers and diagnostics (ignored)
 results/figures/                  High-resolution final figures
-reports/FINAL_REPORT.md           Academic report (PDF alongside when available)
+reports/FINAL_REPORT.md           Extended technical report (current paper is the separate PDF)
 presentation/                    Ready-to-insert figures and verified tables
 archive/                         Preserved pre-final source/notebooks
 ```
 
-Original research code/reports and the machine-readable experiment history are retained. Historical source snapshots and original records remain authoritative for their old source hashes. Formatting/refactoring does not rewrite those records. Use the final workflow below, **not the historical autonomous search command**, to reproduce this submission.
+Original research code/reports and the machine-readable experiment history are retained. Historical source snapshots and original records remain authoritative for their old source hashes. Formatting/refactoring does not rewrite those records. Use the final workflow below, **not the historical autonomous search command**, to reproduce this study.
 
 ## Installation
 
@@ -72,7 +80,7 @@ python -m pip install -e . --no-deps
 
 `requirements-pdf.txt` adds the optional ReportLab renderer. The final cached-data pipeline does not call a paid API or require an API key. The original Databento SDK decoder is available if raw data must be prepared.
 
-## Reproduce the complete final project
+## Reproduce the historical analysis
 
 With the licensed prepared cache available:
 
@@ -82,7 +90,7 @@ python scripts/finalize_project.py --workers 2 --notebook-backend jupyter
 
 This runs the frozen strategy and fixed execution/baseline cases, validates all inputs, reconciles against the archived trades when present, generates figures/tables/report, executes and validates all five notebooks, renders PDF when ReportLab is available, and runs pytest, Ruff and documentation-link checks. It performs **no strategy search or tuning**.
 
-For this restricted Codex environment, local Jupyter socket binding is denied. The notebooks were actually executed in separate IPython processes, with rich outputs saved and nbformat schema validation:
+The original execution environment did not permit Jupyter kernel sockets. The five notebooks were therefore executed in separate IPython processes, with saved rich outputs and nbformat validation. The same alternative backend is available with:
 
 ```sh
 python scripts/finalize_project.py --reuse-replay --notebook-backend ipython
@@ -141,7 +149,7 @@ The primary mean-daily-P&L 95% block-bootstrap interval is **[$-0.44, $2.57]**. 
 
 All April–September observations were reused during research; October–November also remains previously examined history. No period is relabeled pristine. Current-library multiple-testing adjustment cannot erase earlier/adaptive data snooping. Venue quotes do not prove live fill capture; short locates, routing and impact remain unverified. The drawdown is daily-close, not an intraday guarantee. The appropriate conclusion is a functioning research algorithm with positive selected historical cash P&L, **not a recommendation to deploy live capital**.
 
-## Final artifacts
+## Research artifacts
 
 The five executed notebooks cover market data/EDA, exact strategy mathematics, execution/accounting, performance, and robustness/conclusions. [Presentation materials](presentation/README.md) contain selected high-resolution charts and verified tables, with no slide deck or presentation script. [The final report](reports/FINAL_REPORT.md) includes all definitions, empirical tables, figures, limitations and literature references.
 

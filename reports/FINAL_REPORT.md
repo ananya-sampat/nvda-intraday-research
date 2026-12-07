@@ -1,8 +1,8 @@
 # Opening-Range Acceptance in NVDA: An Execution-Aware Intraday Trading Study
 
-**Ananya Sampat · November 2026**
+**Ananya Sampat · Extended technical report · December 2026**
 
-Historical research using a fixed strategy; all evaluation periods were previously examined.
+Companion to the [nine-page research paper](FINAL_REPORT.pdf). This extended report retains the detailed methodology and numerical results; both evaluation periods were previously examined.
 
 ## 1. Abstract
 
@@ -129,7 +129,7 @@ Entry cash changes by $-sqP_e-f_e$; inventory becomes $sq$. Exit cash changes by
 
 Two gross concepts are distinguished. **Executed-price gross P&L** is $sq(P_x-P_e)$, already including spread and modeled slippage in the prices. **Midpoint-reference gross** uses entry/exit quote midpoints and is only an accounting benchmark. Subtracting crossed spreads, adverse slippage, fees and borrow from that reference reconciles to net. No trade is filled at the midpoint.
 
-The reproducibility workflow reads cached normalized Parquet instead of re-decoding months of DBN data, verifies records, constructs minute features, generates signals, replays five fixed cases, exports cash/inventory and order audits, and reconciles against historical fills. All archived fill clocks, side and share counts must match exactly; numerical prices/costs use a tolerance of \$10^{-8}$. Raw-data preparation remains available separately through the original pipeline.
+The reproducibility workflow reads cached normalized Parquet instead of re-decoding months of DBN data, verifies records, constructs minute features, generates signals, replays five fixed cases, exports cash/inventory and order audits, and reconciles against historical fills. All archived fill clocks, side and share counts must match exactly; numerical prices/costs use a tolerance of $10^{-8}$ dollars. Raw-data preparation remains available separately through the original pipeline.
 
 ## 9. Experimental design
 
@@ -137,7 +137,7 @@ The selected rule was not an ex-ante independent test. Earlier work had already 
 
 The earlier NVDA–CRWV lead–lag and short-horizon order-flow models did not produce consistent after-cost prediction. Reversal/dislocation studies lacked adequate stable fills; cointegration did not establish a durable equilibrium. A positive continuation result depended on quote-wait trade membership and lost under arrival-state IOC. The existing studies and failed configurations remain archived rather than omitted from the narrative. They explain why this study emphasizes execution and uncertainty instead of fitting another complex forecasting model.
 
-April–July results are called **development**; August–September results are **examined validation**. Neither is a pristine holdout for this selected strategy. October–November is preserved as previously examined history and is not newly replayed or relabeled as clean final evidence. Only genuinely new sessions could support a subsequent forward test.
+April–July results are called **development**; August–September results are **examined validation**. Neither is a pristine holdout for this selected strategy. October–November was not replayed during the initial study; the later fixed-rule evaluation is reported separately in Section 16. These dates were already examined for other hypotheses. Only genuinely new sessions could support a subsequent forward test.
 
 The simple opening-range baseline is an ablation of the acceptance rule, using the same \$25 risk, horizon, stop/target, cost model and 500ms IOC. It is a requested comparison, not a newly optimized alternative. All other robustness cases change only prespecified execution assumptions.
 

@@ -2,7 +2,7 @@
 
 *An exploration of intraday trading strategies using Nasdaq order book data.*
 
-[Research Report (PDF)](reports/FINAL_REPORT.pdf) | [Notebooks](notebooks/) | [Extended Evaluation](reports/FINAL_HOLDOUT_EVALUATION.md) | [Reproduce the Results](REPRODUCIBILITY.md)
+[Research Paper (PDF)](reports/FINAL_REPORT.pdf) | [Research History](reports/README.md) | [Notebooks](notebooks/) | [Extended Evaluation](reports/FINAL_HOLDOUT_EVALUATION.md) | [Reproduce the Results](REPRODUCIBILITY.md)
 
 ## The short version
 
@@ -330,7 +330,7 @@ The original research uses licensed Databento market data, which is not distribu
 
 The notebooks, figures, reports, and summary statistics are available to explore without purchasing the underlying data.
 
-See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for instructions on reproducing the complete research pipeline.
+See [REPRODUCIBILITY.md](REPRODUCIBILITY.md) for instructions on reproducing the complete research pipeline. Run the original publication pipeline in a separate checkout because it regenerates the README and reports, including the older PDF.
 
 ## Tools and methods
 

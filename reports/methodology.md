@@ -1,6 +1,6 @@
-# Final frozen-strategy methodology
+# Opening-range strategy methodology
 
-The authoritative complete methodology is [FINAL_REPORT.md](FINAL_REPORT.md), Sections 4–12. Earlier methodology is preserved under `archive/pre_final_documentation/`.
+The [extended technical report](FINAL_REPORT.md), Sections 4–12, provides the full mathematical formulation; the [research paper](FINAL_REPORT.pdf) gives a shorter account. Earlier methodology is preserved under `archive/pre_final_documentation/`.
 
 The selected target is NVDA. The first fifteen minute-end observable midpoints (09:31–09:45 New York) define the sampled opening range. A first fresh breakout by minute 120 must persist at the next minute; a failed first confirmation ends the session search. Entry sizing and exits preserve the archived algorithm, including the $25 nominal risk budget, 80bp stop, 160bp target, 30-minute holding horizon, and inherited liquidation cutoff 91 seconds before close. See `configs/final_strategy.json` and `src/ai_hft/strategy/opening_range.py`.
 
@@ -10,4 +10,4 @@ The complete 126-session April–September 2026 native replay matches all five a
 
 April–July is examined development and August–September is reused exploratory validation. October–November is previously examined history and is not used to retune this final strategy. No independently new forward sessions were evaluated. The simple unconfirmed opening-breakout comparison is a fixed ablation, not a new optimization.
 
-Reproduce with `python scripts/finalize_project.py --workers 2`; see the root README for installation, private-data schema and the sandbox-compatible notebook backend. Raw processing stays outside notebooks.
+Reproduce with `python scripts/finalize_project.py --workers 2`; see the [reproduction guide](../REPRODUCIBILITY.md) for installation, licensed-data requirements and notebook execution options. Reproduce in a separate checkout to preserve the published manuscript. Raw processing stays outside notebooks.

@@ -1,8 +1,8 @@
-# Licensed local inputs
+# Market data and input specification
 
-`raw` and `processed` currently link to the preserved original project. Do not publish these links or their contents. No dataset was copied for finalization.
+The public repository does not include raw market data or processed caches. In the original research environment, `raw` and `processed` were local read-only links. For independent replay, supply licensed inputs in your own writable preparation directory and keep raw records out of Git.
 
-The final replay needs all 126 XNAS regular sessions, April 1–September 30, 2026, from licensed NVDA and CRWV Nasdaq ITCH MBP-1 data. MBP-1 is venue-specific top-of-book, not consolidated NBBO. See `configs/default.yaml` and `scripts/prepare_sessions.py --help` for the existing decoder and feature preparation. Supply DBN files plus symbology metadata independently; no API key is needed to read local files.
+The initial replay needs all 126 XNAS regular sessions, April 1–September 30, 2026, from licensed NVDA and CRWV Nasdaq ITCH MBP-1 data. MBP-1 is venue-specific top-of-book, not consolidated NBBO. See `configs/default.yaml` and `scripts/prepare_sessions.py --help` for the existing decoder and feature preparation. Supply DBN files plus symbology metadata independently; no API key is needed to read local files. The later evaluation additionally requires all 37 XNAS sessions from October 1 to November 20, 2026.
 
 Set `data.processed_root` in `configs/final_strategy.json` to the parent of `run-YYYY-MM-DD-YYYY-MM-DD/` folders. Each folder contains `manifest.json`, `features/YYYY-MM-DD.parquet` and `events/YYYY-MM-DD/{NVDA,CRWV}.parquet`.
 
