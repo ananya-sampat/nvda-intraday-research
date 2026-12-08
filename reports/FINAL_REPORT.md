@@ -77,9 +77,9 @@ $V_t$ contains the nonmissing returns in the trailing 30 completed minute slots.
 
 $$
 d_t=\max(0.008,\widehat\sigma_t\sqrt{h/60}),
-$
+$$
 
-$
+$$
 q_t=\left\lfloor\min\left(75,\frac{10{,}000}{m_t},\frac{25}{m_td_t},0.25\min(B_t,A_t^{\mathrm{size}})\right)\right\rfloor.
 $$
 
