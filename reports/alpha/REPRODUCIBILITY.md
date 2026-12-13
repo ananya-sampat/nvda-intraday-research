@@ -1,6 +1,6 @@
 # Reproducing the alpha study
 
-Use the repository root on `research/alpha-discovery`. The parent research milestone is `40f338337c98d044fd3bb1cd1922309300d408c0`. Stay on the alpha branch when following earlier data-preparation instructions. No command below switches branches, contacts a market-data service, places orders or requires an API key. Installing packages needs a package source or an existing environment.
+For public inspection, use the repository root on `institutional-research`. The original private alpha replay was performed on `research/alpha-discovery`, starting from milestone `40f338337c98d044fd3bb1cd1922309300d408c0`. That branch and milestone describe the private research archive and need not be available in the public Git history. No command below switches branches, contacts a market-data service, places orders or requires an API key. Installing packages needs a package source or an existing environment.
 
 There are two levels of evidence. The public package checks the reported numbers and renders the exhibits from aggregates. Reconstructing the actual signals, fills and inference requires licensed data and the prior private study inputs. Neither route needs the separate publication review checkout.
 
