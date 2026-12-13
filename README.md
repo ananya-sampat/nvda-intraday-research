@@ -33,6 +33,7 @@ flowchart TD
 |---|---|
 | Instrument | NVDA only |
 | Signal | 15-minute opening range, one-minute confirmation |
+| Reference capital reserve (illustrative) | USD 2.5 million |
 | Entry request ceiling | USD 2 million |
 | Position-sizing risk budget | USD 25,000 |
 | Entry duration | 5 minutes, front-loaded |
@@ -41,13 +42,13 @@ flowchart TD
 | Exit triggers | 80 bp stop, 160 bp target, 30 minutes from first fill, or session liquidation |
 | Ridge filter | Optional; predict signed 30-minute return, adjust for historical gross-to-net gap, apply volatility hurdle |
 
-The USD 2 million ceiling is not the same as actual entry value or required capital. Exit triggers are not guaranteed fill prices. The ridge candidate is a research comparison, not a deployed strategy.
+I use USD 2.5 million as the reference capital reserve, with a USD 2 million entry request ceiling and an independently specified USD 25,000 sizing risk budget (1% of the reserve). Actual entry value can be lower; the reserve is not a verified broker margin requirement. Exit triggers are not guaranteed fill prices. The ridge candidate is a research comparison, not a deployed strategy.
 
 [Read the worked trade example, all 12 predictors, sizing formula and execution rules →](STRATEGY.md)
 
 ## 2. Why couldn't I just increase capital?
 
-Increasing the original risk and exposure limits left the strategy constrained by displayed liquidity. Splitting an order into smaller children and accounting for event-level book changes allowed the simulator to execute more over time.
+The initial capacity experiment mechanically scaled the original USD 25,000 allocation by 1,000 to USD 25 million. This was a historical scaling test, not the capital reserve of the later strategy. Increasing the original risk and exposure limits left the strategy constrained by displayed liquidity. Splitting an order into smaller children and accounting for event-level book changes allowed the simulator to execute more over time.
 
 | Execution model | Mean entry notional (USD) | Net P&L (USD) |
 |---|---:|---:|
@@ -72,7 +73,23 @@ On the common 158 dates with lagged impact inputs, a square-root impact scenario
 
 ![Market impact sensitivity](results/liquidity/figures/03_capacity_and_impact.png)
 
-Even before additional impact, the 95% block-bootstrap interval for mean daily net P&L was −417 to +2,624 USD. Neither impact model is calibrated to live institutional orders. The USD 25 million nominal scale experiment is not a funding requirement; USD 2.5 million is an illustrative reserve used in the later alpha study.
+### Capital efficiency at the USD 2.5 million reference reserve
+
+| Five-minute reference metric | Historical result |
+|---|---:|
+| Mean executed entry notional | USD 1,764,283 |
+| Peak inventory exposure | USD 2,030,176 |
+| Illustrative stressed reserve | USD 2,220,862 |
+| Base net return (163 sessions) | 7.12% |
+| Net return after daily square-root impact (158 sessions) | 3.69% |
+| Net return under adverse participation stress (163 sessions) | −0.56% |
+| Maximum base daily-close drawdown | 3.57% |
+
+These returns are cumulative, not annualized. The stressed reserve combines historical peak exposure, an illustrative 5% price gap and observed base drawdown; it does not establish actual funding or short margin requirements. Changing the reserve denominator does not change the simulated trades, which retain their original sizing and execution rules.
+
+[Capital efficiency table](results/liquidity/tables/capital_efficiency.csv)
+
+Even before additional impact, the 95% block-bootstrap interval for mean daily net P&L was −417 to +2,624 USD. Neither impact model is calibrated to live institutional orders.
 
 ## 4. Can I trade fewer, better breakouts?
 
