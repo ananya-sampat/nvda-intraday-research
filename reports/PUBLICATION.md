@@ -1,37 +1,50 @@
-# Reproducing the public edition
+# Reading and reproducing the public research
 
-The public edition covers the original two-stock research, the frozen opening-range strategy and its two execution studies. The institutional numerical tables, experiment registries and the complete event-level liquidity paper are preserved. The public notebooks load aggregate tables and figures. The release omits purchased data, account-specific download metadata, execution ledgers, sampled price paths and per-order charts. Historical validation manifests describe their original builds. Their file counts and hashes for redacted documents refer to those builds. Public redistribution of the remaining derived summaries is subject to the terms for the purchased Nasdaq dataset. [Databento redistribution FAQ](https://databento.com/pricing)
+This branch contains three extensions to the original NVDA opening-range study: institutional capacity, event-level liquidity, and alpha discovery. The [original project](https://github.com/ananya-sampat/nvda-intraday-research/tree/main) remains on the default branch.
 
-## Reading and checking the results
+The public edition includes aggregate results, figures, research code, experiment registries and saved notebooks. Purchased data, account-specific download metadata and private execution ledgers are not required to read the results. Redistribution of derived market-data summaries is subject to the applicable Nasdaq data agreement; this edition is not a grant of market-data rights. See [Databento's redistribution FAQ](https://databento.com/pricing).
 
-Start with the [capacity paper](institutional/RESEARCH_PAPER.md) for the effect of raising risk limits and the [liquidity paper](liquidity/LIQUIDITY_STUDY.md) for the matched comparisons of book sampling and side-specific depth. Both compare scenarios on previously examined history. The [experiment registries for capacity](../results/institutional/experiment_registry.jsonl) and [liquidity](../results/liquidity/experiment_registry.jsonl) include the other policies.
+## Start with the research
 
-Follow the Python setup in the [README](../README.md). From a checkout or a clean source export, run the following commands.
+| Study | Overview | Detailed paper | Reproduction |
+|---|---|---|---|
+| Capacity | [Summary](institutional/EXECUTIVE_SUMMARY.md) | [Paper](institutional/RESEARCH_PAPER.md) | [Guide](institutional/REPRODUCIBILITY.md) |
+| Liquidity | [Summary](liquidity/EXECUTIVE_SUMMARY.md) | [Paper](liquidity/LIQUIDITY_STUDY.md) | [Guide](liquidity/REPRODUCIBILITY.md) |
+| Alpha | [Summary](alpha/EXECUTIVE_SUMMARY.md) | [PDF](alpha/RESEARCH_PAPER.pdf) | [Guide](alpha/REPRODUCIBILITY.md) |
+
+All three studies reuse the historical archive. The forecast protocol is prospective and has not been enrolled. No simulation result represents an actual fill.
+
+## Public checks
+
+Clone the published branch and install the dependencies using the instructions in the [README](../README.md). Run from the repository root:
 
 ```sh
-python scripts/check_publication.py --execute-notebooks
 python -m pytest -q
 python -m ruff check src scripts tests
-python -m ruff format --check src scripts tests
+python scripts/verify_alpha_discovery.py
+python scripts/assess_alpha_precision.py
 ```
 
-The publication check reads tracked files, verifies relative links and image integrity, checks the saved liquidity artifact fingerprints and matches the README to the tables. The notebook option executes all nine notebooks in temporary copies. A reader can inspect the entire public study without a vendor account.
+The alpha verifier checks the saved numerical tables, experiment registry, figures, notebooks and fingerprints. The planning calculation uses published aggregate inputs only. The separate capacity publication checker can be invoked with:
 
-## Checking the private research archive
+```sh
+python scripts/check_publication.py
+```
 
-A researcher with the original local artifacts can independently reconcile the public tables. Pass the **root of the private checkout**, which contains `results/institutional/private/` and `results/liquidity/private/`:
+It checks tracked release material and reconciles the capacity and liquidity tables. It originated in the capacity-only publication review; the combined public branch has a different set of files. A historical validation pass does not establish that this combined checkout passes every release check. Do not change archived hashes simply to suppress a discrepancy.
+
+There are twelve notebooks in this branch: five original, three institutional, one liquidity and three alpha. The seven extension notebooks are intended to be read from the public aggregates. See the individual guides for notebook reproduction. Use a disposable checkout when regenerating any artifacts, since publication scripts may replace portfolio documentation and papers.
+
+## Historical replay and private reconciliation
+
+Exact regeneration of historical fills requires the original licensed inputs and private checkpoints. For example, the earlier capacity and liquidity audit accepts the root of a private archive:
 
 ```sh
 python scripts/check_publication.py --private-root /path/to/licensed-checkout
 ```
 
-This reads the historical checkpoints without changing them. It reconciles entry values, cash, modeled costs, inventory, fill timing, bootstrap intervals and additional impact scenarios. The simulator records counterfactual fills against a single historical venue. Nothing in this check measures the price response to a live order.
+The capacity milestone was `95570f7297384d51d314f7a76bbd8a006c048746` and the completed liquidity milestone was `40f338337c98d044fd3bb1cd1922309300d408c0`. These identify original research builds, not necessarily commits reachable from this public branch. Historical manifests may include fingerprints of documents subsequently redacted or revised for publication.
 
-For exact regeneration, use a separate private copy of the original research repository. The capacity milestone is `95570f7297384d51d314f7a76bbd8a006c048746` and the completed liquidity milestone is `40f338337c98d044fd3bb1cd1922309300d408c0`. The [capacity instructions](institutional/REPRODUCIBILITY.md) and [liquidity instructions](liquidity/REPRODUCIBILITY.md) specify the licensed inputs, cache layout and execution stages. Run the historical writers and archive validators there. They check the original branch and file hashes and regenerate private notebook outputs and case studies. The public edition retains the aggregate tables and the strategy and execution code for inspection. Exact archive reconciliation requires the original private ledgers.
+The [alpha reproduction guide](alpha/REPRODUCIBILITY.md) identifies the additional licensed inputs and the stages for exact replay, and the [validation guide](alpha/VALIDATION.md) describes the checks performed on the original research build.
 
-To render the public original-strategy paper with the same mathematical expressions shown in Markdown, install the additional PDF dependency and run:
-
-```sh
-python -m pip install -r requirements-pdf.txt
-python scripts/render_final_pdf.py
-```
+Keep licensed data, individual fills, private forecasts and checkpoints outside Git.
