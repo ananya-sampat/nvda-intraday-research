@@ -1,6 +1,6 @@
 # Repository guide
 
-Start with [the README](README.md) or the [nine-page research paper](reports/FINAL_REPORT.pdf). The [research history](reports/README.md) explains how the earlier experiments led to the final rule.
+Start with [the institutional research README](README.md) and the [public reproduction guide](reports/PUBLICATION.md). The [original nine-page paper](reports/FINAL_REPORT.pdf) and [research history](reports/README.md) explain how the original rule was selected. The [19-page alpha paper](reports/alpha/RESEARCH_PAPER.pdf) describes the later signal research.
 
 | Area | Entry point |
 |---|---|
@@ -12,9 +12,13 @@ Start with [the README](README.md) or the [nine-page research paper](reports/FIN
 | Synthetic signal example | [examples/synthetic_signal.py](examples/synthetic_signal.py) |
 | Tests | [tests](tests/) |
 | Research outputs | [reports](reports/), [results](results/), [notebooks](notebooks/) |
+| Institutional capacity | [Paper](reports/institutional/RESEARCH_PAPER.md), [code](src/ai_hft/institutional/), [notebooks](notebooks/institutional/) |
+| Event-level liquidity | [Paper](reports/liquidity/LIQUIDITY_STUDY.md), [code](src/ai_hft/liquidity/), [notebook](notebooks/liquidity/) |
+| Alpha discovery | [Paper](reports/alpha/RESEARCH_PAPER.pdf), [code](src/ai_hft/alpha/), [notebooks](notebooks/alpha/) |
+| Prospective forecasting | [Protocol](reports/alpha/PROSPECTIVE_PROTOCOL.md), [selection audit](reports/alpha/SELECTION_AUDIT.md) |
 | Earlier experiments | [archive](archive/), [experiment registry](results/autonomous-summary/) |
 
-The research code and original validation manifests are intentionally unchanged. Earlier experiments are kept for provenance, not recommended as the final replay entry point.
+The original validation manifests describe historical builds. The public branch includes later research extensions and publication edits. Earlier experiments are kept for provenance, not recommended as the final replay entry point.
 
 ## Publication and historical integrity
 
