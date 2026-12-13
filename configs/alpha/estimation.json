@@ -1,0 +1,35 @@
+{
+  "features": [
+    "strength",
+    "width",
+    "rv30",
+    "spread",
+    "relative_volume",
+    "ofi",
+    "refill",
+    "pressure",
+    "microprice",
+    "velocity",
+    "peer_move",
+    "gap"
+  ],
+  "min_training_trades": 30,
+  "evaluation_start": "2026-08-01",
+  "interval": "calendar month",
+  "reference_capital": 2500000,
+  "diagnostic_sizes": [
+    100000,
+    250000,
+    500000,
+    1000000,
+    2000000
+  ],
+  "stress_names": [
+    "latency1000",
+    "persistent",
+    "exit_paced"
+  ],
+  "allocation": "As a separate prespecified comparison, halve the $2m request to $1m when causal rv30 exceeds its prior-20-accepted-breakout median (minimum 10). No leverage.",
+  "gross_gate": "Predict signed 30-minute markout; subtract training-average markout minus realized impacted net bp, then apply the volatility hurdle.",
+  "uncertainty": "Five-session circular block max-t across paired strategy minus reference daily net at Y=.5 on Aug-Nov; idle days zero; 3000 draws."
+}

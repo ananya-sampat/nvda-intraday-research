@@ -1,0 +1,24 @@
+{
+  "scope": "Historical inputs only, no prospective enrollment, orders or scores",
+  "resolved": 163,
+  "unresolved_one_minute_earlier": 163,
+  "status": {
+    "acceptance_failed": 38,
+    "entry_intent": 120,
+    "no_breakout": 5
+  },
+  "prefix_endpoints": 298080,
+  "matched_features": 120,
+  "matched_lagged_daily_forecasts": 158,
+  "max_abs_difference_bp": 2.07632522286616e-13,
+  "valid_queue_endpoints": 28800,
+  "source_sha256": {
+    "configs/alpha/frozen_shadow.json": "2ac63bbdc9f27eeb360ff6b950bfaadba4635b9874ccaa712c0c205bd0b92f07",
+    "src/ai_hft/alpha_forward.py": "f78c75e1710bd20f64792366f91241b6f34204407b8748bdd41e72f0ba54386a",
+    "scripts/audit_alpha_prefixes.py": "af956d26ba3a24596a30887a8a2907e479b85e1eb99512d87ee08868860b9e31",
+    "src/ai_hft/strategy/opening_range.py": "8467a4f258c715669003867b00e0a240468d1c3bc3af9b6028f5cfb1227280fb",
+    "src/ai_hft/alpha/shadow.py": "22402d808fb8f1873ff186beda587b62a9a0a6eb734c9ff025412ddd3c41696d",
+    "src/ai_hft/liquidity/router.py": "d754e84eb80f90f45c516c3ae0ad4e0e5070bddcb4780d33f52c0badb1ee7a1e",
+    "results/alpha/validation.json": "330acd5524074d337aa703a21591f80d7d9b586bab202e23a373f60354329c97"
+  }
+}

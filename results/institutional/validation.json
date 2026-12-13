@@ -1,0 +1,93 @@
+{
+  "status": "passed",
+  "checked_at_utc": "2026-12-11T19:49:44.251050+00:00",
+  "original_main_commit": "dd57ece8eb1133c5166f7e203e713086af2ce96f",
+  "original_artifacts_preserved": true,
+  "branch": "research/institutional-capacity",
+  "sessions": 163,
+  "original_trades": 93,
+  "operating_configurations": 52,
+  "registry_entries": 416,
+  "parent_child_fills_checked": 1122082,
+  "maximum_cash_error": 0.0,
+  "maximum_cost_reconciliation_error": 1.214636995428009e-07,
+  "all_positions_flat": true,
+  "causal_arrival_checks": "passed",
+  "conservative_decision_depth_bound": "passed",
+  "impact_common_sample_sessions": 158,
+  "new_notebooks_executed": 3,
+  "new_figures": 11,
+  "links": "passed",
+  "remote_push": false,
+  "source_sha256": {
+    "src/ai_hft/institutional/__init__.py": "4606183dcc412091bbf0f9ad6bfc3602d0312c13d1d08de790fec2fd1594bb8c",
+    "src/ai_hft/institutional/allocation.py": "c8d424379e88f78c09cbc31136dc22d8b5d9af7fa897ed0204bf359e8c2b9927",
+    "src/ai_hft/institutional/analysis.py": "601c32bd41f53e49068b0d71f6941ff9e7254e9cda10db77841bcd2e36df851b",
+    "src/ai_hft/institutional/data.py": "ae64eced2cc9d7db91fb65378780a3d5fd521eb4055df816964d3c9df8b7f75f",
+    "src/ai_hft/institutional/diagnostics.py": "4c12a806bad5b70e79d2c71c854eaffe35d0e74acee9012ee8e22286c6d75d00",
+    "src/ai_hft/institutional/execution.py": "108b576caff82e284c7ba83620a15215114a8727189f82f7d39404712ba22144",
+    "src/ai_hft/institutional/followup.py": "e6a30b621486e5cd68291bd75b214021576b0475530ae405273cea6e2ec15293",
+    "src/ai_hft/institutional/impact.py": "89660991804be8fbd1d9330da0dc87091fe9d5250d87fc386bc4386e9e43c788",
+    "src/ai_hft/institutional/parents.py": "fa7bf331bfd19c21109d3d460e359c40a69ddf0ac3d53ceb4ab8b32160015765",
+    "src/ai_hft/institutional/publication.py": "8acfeca3ca843c15cd5d8a68d8fc801e744be65c37905dae74bd31968ee24ae8",
+    "src/ai_hft/institutional/visibility.py": "d2790278370cdce0a18dcc2f1d20c7b6dea8d8100a3ec99d575bd411ecae7db7"
+  },
+  "configuration_sha256": {
+    "configs/institutional/original_freeze.json": "6b9b56869e02a05cd165b7e99cca217f7edc24a63fef1284665a6b63007ff1d1",
+    "configs/institutional/research.json": "a847871504c7937dff5baa90c1a61bf7dd53a148f4123124c10d8e994061e93e"
+  },
+  "aggregate_output_sha256": {
+    "results/institutional/tables/capital_frontier.csv": "6a77b6e82c7a003c4f5e1f4ab1dec1b73c098bce211d901d5ebfbdd0dd681b85",
+    "results/institutional/tables/capital_hurdles.csv": "011fff6fd1b8f899bbe2db1695b48e0fc8c933450391bf2d2dd8519e9181030e",
+    "results/institutional/tables/capacity_no_additional_impact.csv": "fb5e299f862eb64ea525207b5dbe10c937915f062cc15901116bc844b7306be4",
+    "results/institutional/tables/binding_thresholds.csv": "933bb012b222e524e53298ae46e998534d61d6774b9ed6d55a0799d752429d6d",
+    "results/institutional/tables/walkforward_allocation.csv": "b85cc01d7e086c3a785cbc1fe74e3ae7f434b59f38e8a42d02100482093a051a",
+    "results/institutional/tables/fee_schedule_sensitivity.csv": "ae3be75bee7eeeac710a5f9fd73a17db60d43d98bfb098fe9b0e0c923aa1a47d",
+    "results/institutional/tables/regimes.csv": "17b1012a9d950340ef6db28009c202418703d3198ddf861bd7678231c45e7b8b",
+    "results/institutional/tables/participation.csv": "eba91954a45e5ca2008b36119772a807602f8f010092edf3b89084093112606d",
+    "results/institutional/tables/allocation_only.csv": "7737b6a0f45d30d102ce0372c33c92d6c57319febc4f6ba5a37dfcf2344d444e",
+    "results/institutional/tables/signal_markouts.csv": "1cdccaf9d106a8c1eb76a16e93e8c9489d3a7dd770cc9293279dba5a664fe62c",
+    "results/institutional/tables/impact_sensitivity.csv": "7b8048b17b39ab36e7b9e17e9820ef4cedeaf2764c52460c4468af5b9f612fd7",
+    "results/institutional/tables/concentration.csv": "7c33ffc590f1163fc55604a041e4b89456b6fd1cfa9b7e37f8b1681276c2611d",
+    "results/institutional/tables/ioc_decomposition.csv": "a6494c21a930097ea2f34b41535ae5f5e5b2e6818ac6817b5faed6e30a8efcf1",
+    "results/institutional/tables/direction.csv": "31ff7167333a8e872a32a1dc173deee4b94b5afb61107507c4d330581bf439b7",
+    "results/institutional/tables/allocation_decisions.csv": "da54120c64732541384a34730e00ea3db997ce477dbaa29c1567cc8a22bf61b6",
+    "results/institutional/tables/marginal_capacity.csv": "366f4da5c451f6217c1159ca6cd79b7f43e765c0c1ef2d304833731f57ac3c48",
+    "results/institutional/tables/monthly.csv": "3fa2d926341de25914d9d96105015af401235315efc5538df35a6c17dd89e418"
+  },
+  "quality_checks": {
+    "pytest_passed": 93,
+    "new_tests": 19,
+    "ruff_lint": "passed",
+    "ruff_format": "passed",
+    "python_files_checked": 125,
+    "notebooks_executed": 3,
+    "figures_visually_checked": 11,
+    "notebook_backend": "isolated IPython; actual outputs captured and nbformat validated",
+    "raw_datasets_copied": false,
+    "paid_api_calls": false,
+    "remote_push": false
+  },
+  "script_sha256": {
+    "scripts/run_institutional_capacity.py": "a9dd27b6c73e0fc7c9704278f8ad056e5e85a2e04739b9b6363f7edafc0b0141",
+    "scripts/validate_institutional.py": "d0da9ce0e731fe7deb99192166079bae0ed874250e820b86ef1052ad52fa8b01"
+  },
+  "publication_sha256": {
+    "reports/institutional/PROFESSOR_DISCUSSION.md": "1432397a0a8b98e3479f619f9c1cf892180e6198a6c8c5f8761d6d6ff24ea758",
+    "reports/institutional/ADDITIONAL_DATA.md": "75bd97617aa2eb08102a39ebc59158508981de2a447002924d1862d7d9656df4",
+    "reports/institutional/RESEARCH_LOG.md": "d78b2e6f918dbe5426072fc3b010490fdc7d4a3e4b75641231641b33f4bc1706",
+    "reports/institutional/EXECUTIVE_SUMMARY.md": "1432397a0a8b98e3479f619f9c1cf892180e6198a6c8c5f8761d6d6ff24ea758",
+    "reports/institutional/RESEARCH_PAPER.md": "cc3e4bd3981fd656db3f49d174f1130d9be427f434e3df14a4ac83d325010c25",
+    "reports/institutional/REPRODUCIBILITY.md": "985f1650a5425bc8017a9ea5ec129db677d42e34c6781175c3258e1f6f7a6643",
+    "notebooks/institutional/02_execution_and_impact.ipynb": "d690cdbbec0a10c49f8f48d5967b5113bcb5a32b5785f0d7656c442f4d897e5e",
+    "notebooks/institutional/01_baseline_and_capacity.ipynb": "89e4a071de757b917b8e3235c22ef0e1e4a0cd13942d94033c33a27c91f15e83",
+    "notebooks/institutional/03_capital_uncertainty_and_conclusions.ipynb": "312b49dfbe44488e206be840cb51f1b57490be66c47584e0bf003d2d8a5293fa",
+    "README.md": "d7229788a015a85e6a760b0fee212cf79f18d4ebdf75a0a00325d39ba7480bd1"
+  },
+  "implementation_milestones": [
+    "571188d Audit decision-visible execution bounds and add chronological capital allocation gate",
+    "fa29fb2 Measure IOC saturation and parent capacity with explicit impact scenarios",
+    "9a76c42 Reproduce 163-session baseline and test depletion-aware parent execution",
+    "48b7c87 Freeze original research and add isolated institutional baseline audit"
+  ]
+}

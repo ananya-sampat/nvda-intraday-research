@@ -5,6 +5,5 @@
   "04_gross_net": "Executable-price gross includes spread and adverse slippage; net additionally subtracts fees and short borrow.",
   "05_execution_sensitivity": "Prespecified latency and doubled fee/slippage diagnostics; rules are not retuned.",
   "06_drawdown_trades": "Drawdown uses daily-close equity on $25,000; trade outcomes are not assumed independent.",
-  "07_representative_trades": "Earliest completed long and short are selected chronologically, not for their profitability.",
   "08_profit_concentration": "Removing top positive trades is a descriptive fragility diagnostic, not an alternative strategy."
 }

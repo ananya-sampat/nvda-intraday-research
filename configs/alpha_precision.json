@@ -1,0 +1,25 @@
+{
+  "id": "alpha_review/prospective_precision",
+  "parent": "5e91e4d",
+  "question": "How demanding is the unchanged shadow test if noise resembles later chronological forecast errors?",
+  "scope": "Analytical planning sensitivity only. No new fit, historical strategy, forecast, trade, simulated return, enrollment, interim analysis or prospective access.",
+  "forecast": "configs/alpha/frozen_shadow.json",
+  "protocol": "reports/alpha/PROSPECTIVE_PROTOCOL.md",
+  "inputs": [
+    "results/alpha/tables/benchmarks.csv",
+    "results/alpha/review/repricing.csv"
+  ],
+  "coordinates": "Let d be the frozen forecast minus its constant comparator. Conditional on d, model outcome minus constant as kappa*d plus mean-zero independent normal noise of known variance. Use the absolute frozen standardized slope as the RMS of d and the earlier 55 chronological Y=0.5 forecast errors for the noise RMS.",
+  "paired_counts": ["minimum", "historical_rate_rounded", "maximum"],
+  "scenarios": [
+    {"name": "balanced", "noise_variance_multiple": 1.0, "first_half_information": 0.5},
+    {"name": "uneven", "noise_variance_multiple": 1.0, "first_half_information": 0.25},
+    {"name": "noisier", "noise_variance_multiple": 2.0, "first_half_information": 0.5}
+  ],
+  "kappa": [0.0, 0.5, 0.75, 1.0, 1.25, 1.5],
+  "one_sided_size": 0.05,
+  "reference_power": 0.8,
+  "calculation": "Known-variance one-sided normal test of equal expected squared loss with positive gains in both halves. Integrate the joint constraints exactly for this model. Condition on adequate paired coverage. Solve the calibration required for 80 percent reference power. No synthetic market records.",
+  "limitation": "The actual complete-calendar block bootstrap, realized information and dependence can differ. This calculation is neither an empirical probability nor the operating characteristic of that bootstrap.",
+  "decision": "No change to the calendar, enrollment minimums, forecast, five-session block inference, readout rule or zero allocation."
+}

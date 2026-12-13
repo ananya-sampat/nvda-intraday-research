@@ -28,7 +28,7 @@ results/figures/*
 !results/figures/path-returns-calibration.png
 !results/figures/passive-mbo-validation.png
 !results/figures/dislocation-validation.png
-!results/figures/cointegration-diagnostics.png
+results/figures/cointegration-diagnostics.png
 !results/figures/continuation-validation.png
 !results/figures/continuation-latency-audit.png
 
@@ -48,7 +48,6 @@ results/final/*
 !results/final/validation_summary.json
 !results/final/completion_summary.json
 !results/final/source_manifest.json
-!results/final/finalization.log
 !results/figures/[0-9][0-9]_*.png
 !results/autonomous-summary/
 results/autonomous-summary/*
@@ -61,7 +60,6 @@ results/prior
 .jupyter/
 archive/notebooks/
 *.log
-!results/final/finalization.log
 
 # Frozen historical evaluation: publish aggregate results, keep detailed licensed derivatives local.
 !results/final_holdout/
@@ -80,3 +78,72 @@ results/final_holdout/*
 !results/final_holdout/figure_manifest.json
 !results/final_holdout/figures/
 !results/final_holdout/figures/*.png
+
+# Institutional extension: public aggregate summaries only.
+!results/institutional/
+results/institutional/*
+!results/institutional/tables/
+!results/institutional/tables/*.csv
+!results/institutional/figures/
+!results/institutional/figures/*.png
+!results/institutional/experiment_registry.jsonl
+!results/institutional/validation.json
+!results/institutional/baseline_audit.json
+!results/institutional/figure_manifest.json
+!results/institutional/notebook_validation.json
+!results/institutional/capacity_replay_audit.json
+!results/institutional/tables/*.json
+
+# Liquidity supplement shares aggregate results only. Keep licensed session data local.
+!results/liquidity/
+results/liquidity/*
+!results/liquidity/tables/
+!results/liquidity/tables/*.csv
+!results/liquidity/figures/
+!results/liquidity/figures/*.png
+!results/liquidity/experiment_registry.jsonl
+!results/liquidity/validation.json
+
+# Keep session-level graphics and private build products out of publication.
+results/figures/01_opening_range_example.png
+results/figures/02_intraday_trade.png
+results/figures/13_market_overview.png
+results/final_holdout/figures/07_representative_trades.png
+presentation/figures/01_opening_range_example.png
+presentation/figures/02_intraday_trade.png
+presentation/figures/later_07_representative_trades.png
+results/institutional/figures/09_representative_trajectory.png
+results/final/finalization.log
+!results/autonomous-summary/figures/
+results/autonomous-summary/figures/*
+!results/autonomous-summary/figures/equity_drawdown.png
+!results/autonomous-summary/figures/leaderboard.png
+!results/autonomous-summary/figures/cost_decomposition.png
+!results/autonomous-summary/figures/execution_sensitivity.png
+
+# Public alpha summaries only.
+!results/alpha/
+results/alpha/*
+!results/alpha/tables/
+!results/alpha/tables/*.csv
+!results/alpha/figures/
+!results/alpha/figures/*.png
+!results/alpha/experiment_registry.jsonl
+!results/alpha/validation.json
+!results/alpha/figure_manifest.json
+
+# Historical forecast uncertainty audit. Only named aggregate products are eligible.
+!results/alpha/review/
+results/alpha/review/*
+!results/alpha/review/screen_choices.csv
+!results/alpha/review/joint_errors.csv
+!results/alpha/review/month_influence.csv
+!results/alpha/review/weight_sensitivity.csv
+!results/alpha/review/repricing.csv
+!results/alpha/review/registry.jsonl
+!results/alpha/review/validation.json
+!results/alpha/review/selection.png
+!results/alpha/review/figure.json
+!results/alpha/review/prefix_audit.json
+!results/alpha/review/precision.csv
+!results/alpha/review/precision.json

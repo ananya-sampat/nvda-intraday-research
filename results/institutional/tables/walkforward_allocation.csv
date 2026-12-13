@@ -1,0 +1,2 @@
+net_pnl,allocated_sessions,max_scale,minimum_training_sessions,training_window,capital_hurdle_annual,joint_confidence,candidate_scales,method,status,zero_when_uncertain,selection_correction
+0.0,0,0.0,60,60,0.03,0.95,"[100, 500, 1000]","fixed conservative front schedule, sqrt impact Y=.5; smallest passing scale",adaptive_exploratory_all_history_reused,"cash allocation, not imputed stock returns",joint five-session block-bootstrap bounds across three scales; not entire research-program correction

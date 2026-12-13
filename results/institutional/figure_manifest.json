@@ -1,0 +1,12 @@
+{
+  "01_frozen_ioc_capacity": "Scaling risk, exposure and capital does not remove the unchanged 25% displayed-depth bottleneck. Both panels use real frozen-rule replays.",
+  "02_deployment_completion": "Actual entry notional and risk-target completion across capital scales; target completion is quantity-weighted across all signal days.",
+  "03_parent_capacity": "Positive modeled parent execution is not evidence of actual institutional fills or independently validated alpha.",
+  "04_impact_scenarios": "All heatmap cells use the same 158 sessions with lagged forecasts. Y is an uncalibrated average-cost scenario coefficient.",
+  "05_cost_attribution": "Costs per entry-notional basis point at 1,000x; spread/slippage are embedded in quoted execution gross. Added impact is not charged twice.",
+  "06_period_comparison": "Previously explored April\u2013September and later October\u2013November are both reused. Periods have unequal session counts.",
+  "07_execution_participation": "Entry participation is relative to historical venue volume known by child decisions. It is not consolidated-market participation.",
+  "08_uncertainty": "Five-session moving-block bootstrap intervals for mean daily net P&L, conditional on the selected rule and execution scenario. No interval corrects all prior search.",
+  "10_capital_hurdle": "A hypothetical 3% annual capital hurdle is an opportunity-cost comparison, not an additional execution fee or a claim about current cash rates.",
+  "11_signal_markouts": "Signed midpoint markouts are descriptive across accepted signals, not executable trading profits or independent predictive tests."
+}

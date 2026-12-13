@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "sessions": 163,
+  "trades": 93,
+  "net_pnl": 256.3026998068694,
+  "total_modeled_cost": 120.55730019313016,
+  "costs": {
+    "fees": 65.10000000000002,
+    "slippage": 35.71981499999626,
+    "spread_cost": 19.249999999999005,
+    "borrow_cost": 0.4874851931348677
+  },
+  "mean_entry_notional": 1921.598341881721,
+  "original_source_unchanged": true,
+  "max_absolute_trade_net_error": 3.552713678800501e-15,
+  "all_ioc_scales_flat": true
+}

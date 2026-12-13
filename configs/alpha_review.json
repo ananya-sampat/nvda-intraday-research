@@ -1,0 +1,18 @@
+{
+  "historical_milestone": "a608cba",
+  "classification": "Retrospective selection and estimation risk audit. No new trading or change to the shadow specification.",
+  "target": "queue_early",
+  "labels": ["net_target", "ret_1800"],
+  "features": "All 35 original screen entries, plus earlier_five, previous_day and pre_unweighted. The other three timing windows duplicate existing fields.",
+  "timing_additions": ["earlier_five", "previous_day", "pre_unweighted"],
+  "models": ["ridge_gross", "ridge_net", "tree_net", "no_flow"],
+  "selection": "Each month select the largest absolute training-only Spearman correlation among the 35 original variables, once per label. Use complete pairs for ranking, first feature in original screen order on a tie, training median for prediction. Fit the same ridge as each individual variable.",
+  "family": "Two labels on 38 univariate fits plus 4 existing models and 2 train-only screening procedures. Report all 82 results. Use the original simple mean benchmark, monthly refit dates and one full session embargo.",
+  "statistic": "Fractional reduction in mean squared error on all 55 later outcomes without an order gate, with the same calendar and paired resampling as the existing 16-forecast comparison.",
+  "block_lengths": [5, 3, 10],
+  "refit_stress": "For queue_early and net_target only, assign one independent unit-mean exponential weight per contiguous 5-session block with random boundary offset. Share weights over the full 163 days, renormalize training weights to the count in each fold and refit centering, scale, slope and constant. Report unweighted evaluation and paired weighted evaluation separately. Retain the same calendar and labels.",
+  "influence": "Leave out each of the eight months from the historical estimation rows and from scoring where applicable. No calendar compression, no relaxation of the embargo, no new entry decisions.",
+  "repricing": ["net", "y05", "y1", "k25", "double_fee_slip"],
+  "repricing_design": "Same historical net-target forecasts and their same constant comparators. Change only the realized label. Descriptive model-dependence check, no fitted changes or model choice.",
+  "decision": "No addition to the initial nomination set. Keep the original non-trading forecast and its forward decision rule unchanged regardless of this audit."
+}

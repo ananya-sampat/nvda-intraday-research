@@ -1,0 +1,27 @@
+{
+  "source_sha256": {
+    "src/ai_hft/alpha_review/__init__.py": "f9cc7e41f02bdc75230782071c40fb55ee8224985545507fd559b01dd4442f0e",
+    "src/ai_hft/alpha_review/choices.py": "6572677719d33f26818bd1eef24ebbe90f1fcabf6221676fdb4530624736cc82",
+    "src/ai_hft/alpha_review/refits.py": "cc61be4396fdcfb95e9d72f5f4a6c2fbcbad116d5364960c68a19d5fdbcb5c8f",
+    "src/ai_hft/alpha_review/runner.py": "5bcebc2f5d47840d946f8346bfbbcefc99ac54ddc57ce6401ada8435ddd68996",
+    "configs/alpha_review.json": "3812a2f74c9a9c33a65084c2018861759ff08c15762cefed1555637fd2500b68",
+    "results/alpha/validation.json": "330acd5524074d337aa703a21591f80d7d9b586bab202e23a373f60354329c97",
+    "scripts/review_alpha_uncertainty.py": "d2ffa6c9afc0ae096bd6769eabb37ee60234fd3251612efe823be07af44789e4"
+  },
+  "historical_fingerprint": "cca98c8ed912c76890097b096e2ebe4f108b08d9ba9a549aa29c383c3e9ef6a2",
+  "study_start": "2026-04-01",
+  "study_end": "2026-11-20",
+  "support": 117,
+  "scores": 55,
+  "replicated_original_comparisons": 16,
+  "expanded_comparisons": 82,
+  "trading_decisions_added": 0,
+  "artifacts": {
+    "results/alpha/review/screen_choices.csv": "c7d304047f372fc184ec2134828ec849221dd35768ace7aa6034f5fd505e0153",
+    "results/alpha/review/joint_errors.csv": "a16e5905f139a8b7537eb1b7c46de5fed14ceeec9fe3981ccef4bf76de96e9f0",
+    "results/alpha/review/month_influence.csv": "5d2b35b95bf580f8ae37d18a45507808a4787b21b1ed5015edb4ad38d45808a0",
+    "results/alpha/review/weight_sensitivity.csv": "b8770a152cf7fed8099402aa72485756d8c910f90b9c7d7f7c8c3580f8d93d85",
+    "results/alpha/review/repricing.csv": "91f1fc268b795283500857482143a58921adc66cfb579a2857ca200576f2a040",
+    "results/alpha/review/registry.jsonl": "d69e4d773ec496413ff3c542866e72fe5999a8aa31c43ee35470da012e39d7f0"
+  }
+}

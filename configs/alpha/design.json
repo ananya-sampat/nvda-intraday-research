@@ -1,0 +1,50 @@
+{
+  "anchor": "40f338337c98d044fd3bb1cd1922309300d408c0",
+  "start": "2026-04-01",
+  "end": "2026-11-20",
+  "dev_end": "2026-07-31",
+  "validation_end": "2026-09-30",
+  "horizons": [
+    1,
+    5,
+    15,
+    30,
+    60,
+    180,
+    300,
+    600,
+    900,
+    1800,
+    3600
+  ],
+  "sizes": [
+    100000,
+    250000,
+    500000,
+    1000000,
+    2000000
+  ],
+  "boot_seed": 120626,
+  "blocks": 5,
+  "draws": 3000,
+  "afternoon_minute": 240,
+  "feature_seconds": 300,
+  "embargo_sessions": 1,
+  "ridge_alpha": 20,
+  "tree_depth": 2,
+  "tree_leaf": 15,
+  "gate_risk_penalty": 0.1,
+  "hypotheses": {
+    "orb": "Unconditional original acceptance",
+    "book_confirm": "Accepted breakout with same-direction 5-minute event OFI and same-price additions imbalance",
+    "failure": "First failed one-minute confirmation reverses inside the range; trade against initial break",
+    "pm_sync": "13:30 NVDA and CRWV trailing 30-minute momentum agree, and NVDA trailing five-minute event OFI confirms",
+    "pm_absorb": "13:30 fade five-minute OFI when midpoint fails to advance in its direction and opposite-side additions dominate",
+    "ridge_gross": "Expanding standardized ridge forecasts 30-minute signed gross return at confirmed ORBs",
+    "ridge_net": "Expanding standardized ridge forecasts executed net bp after Y=.5, gate above 0.1 times causal 30-minute volatility",
+    "tree_net": "Depth-two regression tree as a nonlinear comparator with same net target and gate",
+    "cost_mean": "Unconditional expanding net target mean with same risk hurdle",
+    "exclusive": "Morning ORB with book confirmation, otherwise afternoon synchronized momentum; at most one parent per date"
+  },
+  "promotion": "At least 15 trades in August-November, positive Y=.5 and K=25 in both Aug-Sep and Oct-Nov, and positive familywise 95% lower bound on paired daily incremental Y=.5 P&L against institutional ORB. No independent validation is available."
+}

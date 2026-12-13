@@ -1,0 +1,16 @@
+strategy,eligible,trades,aug_sep_y05,aug_sep_k25,oct_nov_y05,oct_nov_k25,initial_lower,promoted,reason
+book_confirm,True,39,-28206.8935911,-54592.9684737,83958.3994131,65540.1858541,-1834.67083977,False,stress failure in a subperiod | no simultaneous lower bound above reference
+failure,True,20,-26592.6729872,-36213.7309399,29721.064567,17635.8480962,-4679.95185228,False,stress failure in a subperiod | no simultaneous lower bound above reference
+pm_sync,True,21,599.473262497,-10597.9073409,-60635.666481,-77376.0404168,-6016.80237953,False,stress failure in a subperiod | no simultaneous lower bound above reference
+pm_absorb,True,6,-1919.17901589,-7069.67959382,,,-4534.15350443,False,fewer than 15 trades | stress failure in a subperiod | no simultaneous lower bound above reference
+ridge_gross,True,19,-4788.53361342,-11056.2139495,131454.759376,122425.529359,-1474.49952733,False,stress failure in a subperiod | no simultaneous lower bound above reference
+ridge_net,True,20,15181.4307112,2770.5767848,78312.8532514,69784.2523459,-2639.14884823,False,no simultaneous lower bound above reference
+tree_net,True,20,15010.5830735,1163.34612049,69615.3597085,63049.4746291,-2523.06727449,False,no simultaneous lower bound above reference
+cost_mean,True,0,0,0,0,0,-4524.98975134,False,fewer than 15 trades | stress failure in a subperiod | no simultaneous lower bound above reference
+exclusive,True,50,-24876.321982,-59094.5908867,43887.5401181,17704.7706255,-2594.72525988,False,stress failure in a subperiod | no simultaneous lower bound above reference
+risk_budget,False,55,20728.1705423,-10981.4471043,46079.5662427,27810.353803,-1755.44961613,False,additional diagnostic | stress failure in a subperiod
+queue_against,False,25,19872.6371603,1533.78588052,87001.2716859,73803.315645,,False,additional diagnostic
+less_pressure,False,25,218.594929922,-15721.8803816,103713.267671,92179.0344735,,False,additional diagnostic | stress failure in a subperiod
+clock_trend,False,79,-61932.5776846,-122886.518658,80205.7270817,28235.1265248,,False,additional diagnostic | stress failure in a subperiod
+clock_against,False,73,-33447.0948225,-85332.7171296,36007.4965659,-12023.3441552,,False,additional diagnostic | stress failure in a subperiod
+no_flow,False,12,-2129.94030175,-8580.89045798,22017.6604064,19590.2226367,,False,additional diagnostic | fewer than 15 trades | stress failure in a subperiod

@@ -1,0 +1,29 @@
+{
+  "milestone": "95570f7297384d51d314f7a76bbd8a006c048746",
+  "horizons_seconds": [
+    1,
+    5,
+    15,
+    30,
+    60,
+    180,
+    300,
+    600,
+    1800
+  ],
+  "order_dollars": [
+    100000,
+    250000,
+    500000,
+    1000000,
+    2000000,
+    5000000,
+    10000000
+  ],
+  "book_fraction": 0.25,
+  "seed": 20261212,
+  "bootstrap_reps": 3000,
+  "block_sessions": 5,
+  "calendar": "163 prepared sessions 2026-04-01 through 2026-11-20",
+  "scope": "Frozen signal; all historical comparisons exploratory. Size 2m subject to original 1000x risk bound. Same-side net depth changes observed continuously, own market impact unknown."
+}

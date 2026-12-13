@@ -1,0 +1,32 @@
+{
+  "stage": "adaptive diagnostics after examining all three historical periods; ineligible for original promotion",
+  "observation": "Signed trailing microprice and pressure rank correlations with impacted ORB outcomes were negative in each period. Ridge selection concentrated in November. These observations informed the following tests.",
+  "rules": {
+    "queue_against": "Accepted breakout only when the 300-second mean of signed microprice displacement is strictly negative. Predecision displayed depth leans against the breakout. Symmetric about zero.",
+    "less_pressure": "Accepted breakout when signed inferred trade pressure is strictly below its expanding median over earlier accepted breakouts, minimum 20. No outcome-fitted threshold.",
+    "clock_trend": "Unfiltered trailing 30-minute NVDA momentum at the first valid hourly anchor.",
+    "clock_against": "Take the first nonzero 30-minute trend whose trailing five-minute microprice leans against it, at the five hourly anchors."
+  },
+  "clock_minutes_since_open": [
+    60,
+    120,
+    180,
+    240,
+    300
+  ],
+  "grid_contract": "Thirty-minute gross markout on each non-overlapping observation. One first daily opportunity per rule for execution. The alternative-clock test uses no simultaneous ORB orders. Same five-minute front-loaded router and five sizes.",
+  "replication": "Compare clock and breakout effects on NVDA and CRWV midpoint returns only, clustered by day. CRWV entry costs and capacity are not inferred from the NVDA book.",
+  "negative_controls": [
+    "one-second microprice sign at the same decision",
+    "time and direction matched random thinning",
+    "training-only ablation removing flow features"
+  ],
+  "execution_diagnostics": [
+    "1m dollar request with original latency and the three router stresses for the volatility allocation",
+    "100% of base policy at 2m with a 50% haircut to bid and ask displayed depth at decision and arrival",
+    "doubled per-child fees alone",
+    "doubled slippage alone",
+    "additional one spread on stop liquidation, cash stress only"
+  ],
+  "selection": "Keep all outcomes, including failures. Include all adaptive policies and the no-cash benchmark in a wider familywise sensitivity. Do not select additional cutoffs after seeing this comparison."
+}

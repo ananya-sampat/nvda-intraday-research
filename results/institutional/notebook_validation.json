@@ -1,0 +1,20 @@
+[
+  {
+    "notebook": "01_baseline_and_capacity.ipynb",
+    "executed_code_cells": 4,
+    "validation": "passed",
+    "backend": "isolated IPython"
+  },
+  {
+    "notebook": "02_execution_and_impact.ipynb",
+    "executed_code_cells": 4,
+    "validation": "passed",
+    "backend": "isolated IPython"
+  },
+  {
+    "notebook": "03_capital_uncertainty_and_conclusions.ipynb",
+    "executed_code_cells": 4,
+    "validation": "passed",
+    "backend": "isolated IPython"
+  }
+]

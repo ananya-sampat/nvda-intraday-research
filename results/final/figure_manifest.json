@@ -1,6 +1,4 @@
 {
-  "01_opening_range_example.png": "Opening range uses minute-end midpoint observations; first breakout and next-minute acceptance are annotated.",
-  "02_intraday_trade.png": "A second real session illustrates the opposite trade direction; markers are crossed execution prices, not midpoint fills.",
   "03_gross_net_pnl.png": "Executed-price gross P&L already includes crossed spreads and modeled adverse slippage; net additionally deducts commissions and short borrow.",
   "04_equity_drawdown.png": "Equity uses a fixed $25,000 capital base; drawdown is measured at session closes and does not bound intraday losses.",
   "05_monthly_pnl.png": "June and August lose money; all six months are previously examined history.",
@@ -11,7 +9,6 @@
   "10_doubled_costs.png": "Doubling commission/minimum fees and slippage leaves pooled net positive but reverses examined-validation net.",
   "11_baseline.png": "The simple first-breakout baseline uses the same $25 risk budget, quotes, hold, exits and 500 ms costs, with no acceptance wait.",
   "12_research_funnel.png": "The counts describe recorded research stages, not independent hypothesis tests or untouched holdouts.",
-  "13_market_overview.png": "End-of-session quote indices and traded volume describe Nasdaq venue data, not adjusted total returns or consolidated volume.",
   "14_opening_liquidity.png": "Intraday profiles are descriptive across sessions; they are not fitted inputs to the frozen strategy.",
   "15_exposure_holding.png": "Entry notional and realized holding durations show the effect of risk and displayed-depth constraints."
 }

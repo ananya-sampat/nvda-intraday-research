@@ -1,0 +1,26 @@
+{
+  "id": "alpha_review/prospective_precision",
+  "plan": "configs/alpha_precision.json",
+  "hypothesis": "How demanding is the unchanged shadow test if noise resembles later chronological forecast errors?",
+  "method": "Known-variance one-sided normal test of equal expected squared loss with positive gains in both halves. Integrate the joint constraints exactly for this model. Condition on adequate paired coverage. Solve the calibration required for 80 percent reference power. No synthetic market records.",
+  "classification": "Analytical planning sensitivity only. No new fit, historical strategy, forecast, trade, simulated return, enrollment, interim analysis or prospective access.",
+  "decision": "No change to the calendar, enrollment minimums, forecast, five-session block inference, readout rule or zero allocation.",
+  "limitation": "The actual complete-calendar block bootstrap, realized information and dependence can differ. This calculation is neither an empirical probability nor the operating characteristic of that bootstrap.",
+  "retrospective_error_count": 55,
+  "prospective_records_accessed": 0,
+  "executed_orders": 0,
+  "seed": null,
+  "source_sha256": {
+    "configs/alpha_precision.json": "710dd863212c7dffa7b902e99f8ba81ff5f6b7d9e75fe3166f6f02278ca707f0",
+    "reports/alpha/PROSPECTIVE_PROTOCOL.md": "3bd8698eb9ee07f1624193a01c6531b72da49f7517af16fe31a10b87e31fcbb2",
+    "configs/alpha/frozen_shadow.json": "2ac63bbdc9f27eeb360ff6b950bfaadba4635b9874ccaa712c0c205bd0b92f07",
+    "results/alpha/tables/benchmarks.csv": "6258f7b4f1543376e19eb947dea05e003c738b91cef1ee50539a7b5d8b8a07f5",
+    "results/alpha/review/repricing.csv": "91f1fc268b795283500857482143a58921adc66cfb579a2857ca200576f2a040",
+    "src/ai_hft/alpha_precision.py": "afe860d7965e32b076eda36a4321e30de791130ce965c8eba14117ffecebcfa1",
+    "scripts/assess_alpha_precision.py": "7eff4e9f635f278bdd9a3f86aea59fe35a2c54e6212626e58eff0bbb6e8a2cab"
+  },
+  "artifacts": {
+    "results/alpha/review/precision.csv": "322c6b77e240fc4d819ef86a5a3c3a86fa8e83fd62c2bbe51f3982e9314e9ac5"
+  },
+  "rows": 54
+}

@@ -1,0 +1,78 @@
+# Research decisions
+
+## Design freeze
+
+The study starts at institutional milestone `40f3383`. The original ORB returned $256.30 on 93 trades. The five-minute reference returned $178,070 across 163 sessions, with a 95% daily-mean interval of −$417 to $2,624. These checks use the private ledgers. Short-side net was $185,170, which makes a retrospective short-only screen particularly susceptible to selection bias.
+
+Prior work rejected short-lived cross-asset lead–lag, cointegration, passive queue inference and continuation dependent on waiting for a quote. Relative-volume-only screening and early-momentum variants were unstable across dates. This phase tests whether *predecision* queue pressure survives a multi-minute parent and whether failure of the original one-minute confirmation represents a different opportunity. Complementarity is tested with one prespecified afternoon decision and at most one parent per session. CRWV supplies a same-window price comparison and an independent-symbol diagnostic, subject to its own spreads.
+
+The experiment set, monthly refit dates, embargo, fixed ridge penalty, shallow tree and prospective nomination rule are in `configs/alpha/design.json`. No short-only candidate is eligible. Chronological development, August–September and October–November are all reused research history. The data contract covers only the 163 licensed dates. The branch does not interrogate new sessions.
+
+The machine has 10 logical processors and roughly 665 GiB disk available at start. Processing is capped at two session workers with single-threaded numerical libraries. The first eligible session is a code and accounting pilot. Features and executions are checkpointed separately.
+
+## Checkpoint recovery and validation
+
+Returned to the committed design at 85755ac. The earlier two-session pilot lacked the direct-side pressure field added in the working extractor. Preserved that pilot. The full pass exposed unsigned subtraction when seller volume exceeded buyer volume. Retained the initial cache, migrated only the direct diagnostic from the existing one-second buy and sell totals using signed arithmetic, and recorded corrected artifacts under features_v2. This repaired 296 invalid ratios across 568 observations before modeling. The main pressure regressor uses the independent quote test. The raw files, completed institutional replay and published study were read only.
+
+The two-day execution pilot passed. Expanded to the 163 archived sessions using at most two workers. There are 120 accepted NVDA breakouts, 38 returns inside the range after a failed confirmation, 49 synchronized afternoon trends and 16 potential absorption reversals. Seven matching sets of ORB fills came from the previous replay. The USD 250,000 case and the other families used the original router. A single parent is permitted per strategy and date. The timeline and gate definitions are in the design and estimation files. The original design predates the full-sample extraction. The feature set and decision translation were specified before the model comparisons.
+
+## Initial results and the next diagnostic
+
+At a USD 2 million ceiling the initial afternoon continuation rule lost USD 82,735 over the full sample before extra impact. The inside-range reversal lost USD 54,537. Gross ridge concentrated its attractive aggregate result in November. The net ridge and shallow tree were positive under both stress models in each later period, though their dollar gains fell short of the five-minute benchmark under the square-root assumption. All three models had larger forecast errors than their expanding constant comparators. Investigation therefore turns to whether selection simply concentrates a few large days.
+
+Across the three previously examined periods the five-minute signed microprice displacement and inferred buy pressure both showed negative rank correlations with net outcome. This discovery uses all periods. The follow-up definitions are fixed in followup.json before the additional simulations. Opposing queues may capture an exhausted move, replenishing contra-side liquidity or a general reversal tendency. Compare two transparent selection rules with a different decision schedule to distinguish a time-specific relationship from a general mechanism. These variants remain exploratory regardless of the outcome.
+
+
+## Event audit and post-screen tests
+
+After reconciling 43 scenario rows in a two-day pilot, completed 163 sessions. The expanded panel contains 5,322 family, size and execution rows. The simulator reused 840 archived rows and shared 693 identical clock executions. Every simulated position closed. A USD 100,000 trend liquidation took 0.63 seconds with no qualifying venue print. Its cash result remains in the ledger. The K stress has no denominator for that order, so the affected aggregate is unavailable. A separate signed-volume check matched the features on every window. On jointly classified prints the two signs agreed on over 99% of NVDA volume. Coverage of unclassified prints remains a limitation.
+
+The queue-against breakouts produced a higher mean 30-minute markout than the other accepted breakouts on both stocks. At fixed hourly anchors the NVDA difference was less than a basis point. Both clock policies lost money under the participation stress during August–November. In that period removing the five largest profitable square-root-adjusted days left every active rule with negative P&L. This motivates checking the outcome distribution, the role of the exit path and selection by month and direction before considering additional models. No additional strategy threshold will be selected on these results.
+
+## Joint inference and diagnostic boundary
+
+The ten initial comparisons including the risk allocation have no positive familywise lower confidence bound against ORB. On the later 79 dates the best initial dollar contrast, gross ridge, averaged USD 321.50 per day over ORB at Y = 0.5. The simultaneous 95% interval covered −1,475 to +2,118. In 35.5% of 3,000 within-month and side matched random subsets, the cash result equaled or exceeded the selected subset. Nothing qualifies for promotion.
+
+The retrospective feature screen added a decomposition of the 300 seconds into the 240 seconds ending at the original break and the 60 seconds of confirmation. It gave an unexpected lead. Pre-confirmation signed queue displacement had a rank association near −0.30 with after-impact returns. Even the joint interval within this screen cannot correct for constructing the diagnostic after studying the whole sample. Freeze a finite falsification exercise in diagnostic.json. It tests other time windows, rank stability, costs and monthly forecasts without choosing an additional trading rule. A finding of dependence on the exit path or isolated days would weaken the interpretation as a persistent predictive signal.
+
+## Falsification and prospective decision
+
+The association of pre-confirmation displacement with after-impact returns remained negative on both sides and after omitting any one month. Its full-history rank correlation was −0.299 on 117 observations. The sibling effect on hourly NVDA markouts was near zero. The corresponding correlation for the 75 observable CRWV breakout markouts was −0.064. A simple monthly ridge on the pre-confirmation feature reduced mean squared error by 7.31% in the 55 later NVDA decisions. Joint resampling over 12 timing and label comparisons plus four broader forecasts gave a 95% simultaneous gain interval of −0.46% to +15.08%. The exact split was examined after the historical results, so these bounds still understate the total research search. No additional trading rule entered the registry from this exercise.
+
+A fixed shadow forecast and prospective protocol preserve this lead for a future, non-trading study. They use all 117 eligible historical labels for final coefficients. That fit never contributes to reported historical forecasts. No post-cutoff sessions were accessed. Checked the archived benchmark against its ledger and 25 artifact hashes, an independent decision-to-trigger cash bridge, training cutoffs and flat inventory. The initial targeted test run exposed a missing field in the test fixture. Corrected the fixture. The combined alpha, liquidity and institutional suite then passed 48 tests.
+
+## Fixed-mask execution checks
+
+Among the 55 August–November ORBs, commissions absorbed 14.41 bp for the USD 100,000 parent and 1.69 bp for the USD 2 million parent. Higher per-dollar performance at larger tickets may simply reflect per-child minimums. The archived earlier paper already showed that batching reduced small-order fees but sacrificed deployment at USD 2 million. A related question is whether the larger apparent cushion on model-selected days survives execution delay or a different schedule. Reuse the exact archived contracts, retaining every nonempty, full-size ORB selection mask, for a bounded retrospective stress with no new tuning. See router_controls.json.
+
+## Execution findings and first reproducible release
+
+The batching effect survived the 56 fixed-mask comparisons at the smallest ticket on six of eight masks. For all 55 ORBs the Y-adjusted gain was USD 91.64 per session with simultaneous bounds of USD 58.98 and 124.30. Holding each route’s fills fixed and removing its fee minimum reduced the total gap from USD 7,239 to USD 179. This is a commission result in the specified simulator. At USD 2 million, batching cut deployment and produced no reliable improvement. A five-minute delayed start reduced net-ridge Y-adjusted P&L from USD 93,494 to USD 51,577 while the reference barely changed over the same dates. For this comparison a delayed start also changes when the position is timed out. The fixed-endpoint markouts provide a separate timing diagnostic.
+
+The integrated command reused every signed session checkpoint. All 5,322 scenario rows plus 120 archived ten-minute rows reconciled. Two dates re-extracted into temporary storage exactly matched the corrected feature cache. The first release contains 31 aggregate tables, 9 figures and 305 registry entries. Registry entries count masks, sample windows, controls and cost scenarios, not independent tests. The broader 122-test suite passed before six additional public-output regression tests, which also passed. See VALIDATION.md for the final suite.
+
+## Release and independent checks
+
+The editorial audit caught a draft that mixed ten-minute results across calendars. The final later-period row comes from 79 sessions only. All 158 numeric paper cells and every registry result field reconcile with the published tables. The release verifier also checks hashes, local references, notebook output and the PDF. In an isolated export of tracked files the public figures, notebooks and paper were byte-identical after regeneration. The same export passed the original 128 tests and correctly refused a historical pilot without licensed sessions. A cache-only two-date resume in the licensed checkout left every checkpoint unchanged. No prior research or prospective period was opened for a new trading search.
+
+## Additional uncertainty audit specified before calculation
+
+The 16-forecast interval conditions on a feature family informed by the screen and on monthly coefficient estimates. Two uncertainties remain. Would the feature have been identified if ranking used only prior outcomes? Would the association survive uncertainty about how heavily earlier weeks influence each fit? The historical release at `a608cba` fixes the reference data, all paths and the forecast protocol. The bounded [audit design](../../configs/alpha_review.json) expands the comparison family to cover the entire earlier feature screen, replays monthly feature ranking strictly within each training prefix, and perturbs training blocks for the single forecast already identified. There are no additional queue windows, trading rules, ticket sizes or model choices for promotion. This exercise can qualify the original interpretation. It cannot recover a fresh holdout.
+
+## Selection and coefficient risk
+
+The stronger historical result remained a 7.31% gain for the four-minute queue forecast. The simultaneous 95% bounds expanded to −1.93% through +16.55% across 82 comparisons. Selecting the predictor on training-only ranks before each month reduced the improvement to 2.53%. The training-only procedure picked update frequency and the five-minute price change before selecting the queue measure in the final two months. The original forecast gained 1.93% when July was omitted from fitting and 8.69% when November was omitted from scoring. All tested block lengths left every joint lower bound at or below zero. Altering execution charges alone had a smaller effect. Full results are in the [selection audit](SELECTION_AUDIT.md). Keep the prospective protocol unchanged and close the historical search without a trading nomination.
+
+## Independent decision clock and forecast custody
+
+The strongest forecast uses a window that ends a minute before the confirmed signal. A timing mistake could create an apparent edge. Reconstructed all 163 decisions from [time-limited quote inputs](FORWARD_IMPLEMENTATION.md) without passing any outcomes to the decision function. It matched 120 confirmations, 38 failures and five no-break sessions. Removing the last minute left all 163 unresolved. An independent depth-weighted price calculation matched the signed predictor to within 0.000000001 bp on every accepted break. The separate lag check reproduced all 158 supported pairs of volume and volatility inputs before adding the current session to history.
+
+Implemented an exclusive daily receipt writer and a complete-calendar comparison with external receipt hashes. These support the existing non-trading protocol and add no model or decision rule. No forward date has been enrolled, read or scored. The [audit record](../../results/alpha/review/prefix_audit.json) contains aggregate counts and source hashes only. The additional controls resolve a question about clock integrity. They do not narrow the selection interval or change the decision to allocate zero capital.
+
+## Precision of the future study, specified before calculation
+
+A year of messages can contain far fewer than a year of forecasts. The pilot error scale is large relative to the frozen forecast's typical departure from the constant. What size of conditional association would a fixed 252-session study be able to distinguish? The [design calculation](../../configs/alpha_precision.json) uses public aggregates only. It keeps the frozen study intact and evaluates a transparent known-variance reference with both chronological halves required to improve. It cannot measure the actual future power of the block procedure. There is no new feature, fitted model, trading rule or historical performance comparison.
+
+## How to interpret a future failure
+
+At the historical opportunity rate the fixed calendar would yield about 186 outcomes. In a known-variance Gaussian calculation with a correctly calibrated predictor, the published forecast error scale and equal information in the two halves, the joint reference probability was 39.1%. Doubling residual variance reduced this to 24.7%. Independent integration over the first half matched the rotated calculation. These are analytical scenarios, with no synthetic returns or prospective data. The true power of the block procedure is unknown. The [planning note](PROSPECTIVE_PRECISION.md) explains why a failed test would preclude advancement without necessarily ruling out a weak association. No change to the forecast, horizon or study rules.

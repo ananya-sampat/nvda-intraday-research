@@ -1,0 +1,23 @@
+method,scenario,largest_tested_profitable_scale,largest_tested_90pct_completion_scale,exploratory_max_net_scale,exploratory_max_net,exploratory_max_sharpe_scale,conditional_positive_lower_ci_exists,independently_justified_allocation,reason
+front300_childfees,no_added_impact,1000,500.0,1000,210435.9342154935,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees_decisionbound,no_added_impact,1000,100.0,1000,64785.02097398043,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees_depth10,no_added_impact,1000,100.0,1000,105138.32103637978,500,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees_depth10_double,no_added_impact,1000,100.0,1000,71612.88939149678,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_parentfees,no_added_impact,1000,500.0,1000,217164.78221569583,10,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+frozen_ioc,no_added_impact,1000,,2,378.9079027336484,1,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov180_childfees,no_added_impact,1000,100.0,1000,96580.98091198504,10,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov180_parentfees,no_added_impact,1000,100.0,1000,101452.7509121038,10,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov180_parentfees_decisionbound,no_added_impact,1000,100.0,500,50333.80640907213,500,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov300_parentfees,no_added_impact,1000,100.0,1000,143798.98531798646,500,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+twap180_childfees,no_added_impact,1000,250.0,1000,159613.61237367988,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees,sqrt_y_0.5_common,1000,500.0,1000,132511.80755324545,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees_decisionbound,sqrt_y_0.5_common,1000,100.0,1000,45407.114365359346,500,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees_depth10,sqrt_y_0.5_common,1000,100.0,1000,80083.73785947096,500,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_childfees_depth10_double,sqrt_y_0.5_common,1000,100.0,1000,47564.94266781789,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+front300_parentfees,sqrt_y_0.5_common,1000,500.0,1000,139115.08155346915,10,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+frozen_ioc,sqrt_y_0.5_common,1000,,2,369.5521178488489,1,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov180_childfees,sqrt_y_0.5_common,1000,100.0,1000,80203.99467772097,10,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov180_parentfees,sqrt_y_0.5_common,1000,100.0,1000,84966.31467786283,10,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov180_parentfees_decisionbound,sqrt_y_0.5_common,1000,100.0,500,40406.444097190666,500,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+pov300_parentfees,sqrt_y_0.5_common,1000,100.0,1000,113323.81208332907,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.
+twap180_childfees,sqrt_y_0.5_common,1000,250.0,1000,114704.4462542576,1000,False,0.0,No unseen evaluation; no independently confirmed positive expectancy; model maxima are not capacity estimates.

@@ -1,0 +1,36 @@
+{
+  "classification": "Retrospective transport of fixed ORB order masks to pre-existing router contracts. No training or promotion.",
+  "motivation": "The 100k request absorbed 14.41 bp in child fees over August–November versus 1.69 bp at 2m. The earlier liquidity study already reports improved small-order net with batching, lower large-order deployment with batching, and lower base net under delays. Test whether these mechanisms are different on selected days.",
+  "eligibility": "All nonempty masks consisting exclusively of unscaled accepted ORBs. Compare Aug-Nov only, conditional on realized decisions. The same order masks are used for every contract. No new trades.",
+  "pairs": [
+    [
+      "target_100k",
+      "small_batch44"
+    ],
+    [
+      "event_front",
+      "entry_batch44"
+    ],
+    [
+      "event_front",
+      "delay30"
+    ],
+    [
+      "event_front",
+      "delay120"
+    ],
+    [
+      "event_front",
+      "delay300"
+    ],
+    [
+      "event_front",
+      "event_twap"
+    ],
+    [
+      "event_front",
+      "event_adaptive"
+    ]
+  ],
+  "tests": "Dollar profit after Y=.5, K=25, base fees and turnover. Compare with five-day paired blocks simultaneously across every mask and policy. Do not select a new policy on this basis."
+}

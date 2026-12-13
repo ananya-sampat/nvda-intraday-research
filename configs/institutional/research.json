@@ -1,0 +1,113 @@
+{
+  "original": {
+    "strategy": {
+      "symbol": "NVDA",
+      "range_minutes": 15,
+      "acceptance_minutes": 1,
+      "min_range_bps": 10.0,
+      "last_breakout_minute": 120,
+      "horizon_seconds": 1800,
+      "volatility_minutes": 30,
+      "min_volatility_observations": 10
+    },
+    "risk": {
+      "capital": 25000,
+      "exposure": 10000,
+      "risk_per_trade": 25,
+      "max_shares": 75,
+      "daily_loss": 125,
+      "max_spread_bps": 8,
+      "edge_margin_bps": 1,
+      "stop_bps": 80,
+      "target_bps": 160,
+      "entry_open_seconds": 300,
+      "liquidation_seconds": 90
+    },
+    "execution": {
+      "latency_ms": 500,
+      "max_wait_ms": 0,
+      "max_age_ms": 2000,
+      "depth_fraction": 0.25,
+      "fee_per_share": 0.008,
+      "slippage_bps": 1.0,
+      "short_allowed": true,
+      "minimum_order_fee": 0.35,
+      "short_borrow_annual": 0.1
+    },
+    "data": {
+      "processed_root": "data/processed/research",
+      "start": "2026-04-01",
+      "end": "2026-09-30"
+    },
+    "archive": {
+      "trades": "results/autonomous-capacity/capacity/trades.csv",
+      "daily": "results/autonomous-capacity/capacity/daily.csv",
+      "candidate": "NVDA_orb15_acceptance_risk25",
+      "baseline": "NVDA_opening_breakout_15_risk25"
+    },
+    "seed": 20261123
+  },
+  "start": "2026-04-01",
+  "end": "2026-11-20",
+  "scales": [
+    1,
+    2,
+    5,
+    10,
+    25,
+    50,
+    100,
+    250,
+    500,
+    1000
+  ],
+  "parent_scales": [
+    1,
+    10,
+    100,
+    250,
+    500,
+    1000
+  ],
+  "impact_coefficients": [
+    0,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "impact_models": [
+    "square_root",
+    "linear"
+  ],
+  "seed": 20261211,
+  "history_days": 20,
+  "minimum_history_days": 5,
+  "venue_volume_pov": 0.01,
+  "entry_policies": [
+    {
+      "name": "twap180_childfees",
+      "schedule": "twap",
+      "entry_seconds": 180,
+      "fee_mode": "child"
+    },
+    {
+      "name": "pov180_childfees",
+      "schedule": "pov",
+      "entry_seconds": 180,
+      "fee_mode": "child"
+    },
+    {
+      "name": "pov180_parentfees",
+      "schedule": "pov",
+      "entry_seconds": 180,
+      "fee_mode": "parent"
+    },
+    {
+      "name": "front300_parentfees",
+      "schedule": "frontloaded",
+      "entry_seconds": 300,
+      "fee_mode": "parent"
+    }
+  ],
+  "experiment_policy": "All periods reused; April-July development, August-September diagnostic validation, October-November later diagnostic history. No independently validated strategy selection. No paid API calls."
+}

@@ -1,0 +1,21 @@
+{
+  "classification": "Retrospective mechanism check after searching 35 features and two labels on the same history. No trading rule, nomination, new cutoff or tuning.",
+  "observation": "Among 70 re-ranked correlations, signed microprice averaged before the one-minute acceptance window showed the strongest association with simulated after-impact returns.",
+  "question": "Does the ranking isolate pre-confirmation pressure or just opening direction, spread, price trend and large days?",
+  "features": {
+    "earlier_five": "mean signed displacement over (t-600,t-300]",
+    "pre_confirmation": "mean over (t-300,t-60]",
+    "confirmation": "mean over (t-60,t]",
+    "total": "mean over (t-300,t]",
+    "previous_day": "same pre-confirmation clock window in prior session signed by current side",
+    "pre_unweighted": "pre-confirmation queue imbalance without multiplication by spread"
+  },
+  "samples": "Breakouts and hourly momentum anchors on NVDA and CRWV. Gross signed 30-minute markouts on both. NVDA breakout cash attribution on the matched 117 impact-eligible observations.",
+  "checks": [
+    "Daily-block simultaneous intervals for six features across four midpoint samples and institutional net outcomes",
+    "Leave one month out, both directions and delete five largest absolute outcome days",
+    "Post hoc continuous one-variable monthly expanding ridge on each feature with original penalty and embargo against the expanding mean. No trades are selected from this exercise.",
+    "Separate signed endpoint, risk exits, turnover, time costs, direct costs and impact on the same entry denominator. Regression diagnostics with month effects, direction, predecision volatility, volume and trend."
+  ],
+  "decision": "Treat any residual association as a research lead only. Do not add further queue windows or gates."
+}
