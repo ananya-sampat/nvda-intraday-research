@@ -86,7 +86,9 @@ $$
 
 At a hypothetical midpoint of USD 200 and a risk scale of 1%, the risk limit allows 12,500 shares but the request ceiling allows 10,000. The desired order is therefore 10,000 shares. The actual fill can be smaller. The risk budget is a sizing input, not a guarantee of maximum loss.
 
-The alpha study uses USD 2.5 million as an illustrative reserve. The earlier USD 25 million was a nominal 1,000× allocation experiment, not a demonstrated funding requirement. Changing reserve alone changes return denominators; changing the risk budget changes the orders.
+The reference capital reserve is **USD 2.5 million**, the value used in the alpha study's estimation configuration. Keep the USD 25,000 sizing risk budget (1% of that reserve) and USD 2 million request ceiling fixed. The five-minute reference reached USD 2.030 million in peak inventory exposure; its illustrative stressed reserve was USD 2.221 million. On the USD 2.5 million reserve, the historical base return was 7.12%, with a maximum base daily-close drawdown of 3.57%. These are not verified margin requirements or risk guarantees. Changing reserve alone changes return denominators; changing the risk budget changes the orders.
+
+[Reference capital configuration](configs/alpha/estimation.json) | [Capital efficiency table](results/liquidity/tables/capital_efficiency.csv)
 
 ## 4. How do I execute 10,000 shares?
 
