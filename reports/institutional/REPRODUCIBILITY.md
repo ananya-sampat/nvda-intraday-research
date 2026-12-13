@@ -2,7 +2,7 @@
 
 This is the historical replay guide. For the public notebooks, aggregate checks and archive requirements, see the [public edition guide](../PUBLICATION.md).
 
-Use the existing Python 3.12 environment, or install the pinned `requirements-final.txt` and `python -m pip install -e . --no-deps`. The original repository and historical pipelines remain unchanged. The extension branch is `research/institutional-capacity`; no remote push is part of any command.
+Use the existing Python 3.12 environment, or install the pinned `requirements-final.txt` and `python -m pip install -e . --no-deps`. The historical replay was performed on the private research branch `research/institutional-capacity`. Readers of the public `institutional-research` branch should start with the public edition guide above. The private branch name is recorded for provenance and need not be available publicly. No remote push is part of any command.
 
 From the repository root:
 
