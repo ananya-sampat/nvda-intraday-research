@@ -1,6 +1,6 @@
 # Repository guide
 
-Start with [the institutional research README](README.md) and the [public reproduction guide](reports/PUBLICATION.md). The [original nine-page paper](reports/FINAL_REPORT.pdf) and [research history](reports/README.md) explain how the original rule was selected. The [19-page alpha paper](reports/alpha/RESEARCH_PAPER.pdf) describes the later signal research.
+Start with [the strategy walkthrough](STRATEGY.md) for the trading rules, worked examples and code entry points. For the main findings, read [the institutional research README](README.md) and the [public reproduction guide](reports/PUBLICATION.md). The [original nine-page paper](reports/FINAL_REPORT.pdf) and [research history](reports/README.md) explain how the original rule was selected. The [19-page alpha paper](reports/alpha/RESEARCH_PAPER.pdf) describes the later signal research.
 
 | Area | Entry point |
 |---|---|
