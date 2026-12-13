@@ -2,7 +2,7 @@
 
 This is the historical replay guide. For the public notebooks, aggregate checks and archive requirements, see the [public edition guide](../PUBLICATION.md).
 
-Use the `research/institutional-capacity` branch. Commit `95570f7297384d51d314f7a76bbd8a006c048746` reproduces the prior study. The supplement adds independent source, outputs and notebooks under the `liquidity` directories. The code runs from the repository root on macOS with the original Python 3.12 environment and pinned dependencies.
+For public inspection, use `institutional-research`. Historical replay was performed on the private `research/institutional-capacity` branch; commit `95570f7297384d51d314f7a76bbd8a006c048746` identifies the prior research milestone and need not be reachable in the published history. The supplement adds independent source, outputs and notebooks under the `liquidity` directories. The code runs from the repository root on macOS with the original Python 3.12 environment and pinned dependencies.
 
 ```bash
 python -m pip install -r requirements-final.txt
@@ -13,7 +13,7 @@ python -m ruff check src scripts tests notebooks/liquidity
 python -m ruff format --check src scripts tests notebooks/liquidity
 ```
 
-**For this completed checkout**, regenerate the empirical tables, plots, report and executed notebook without resimulating a single order:
+**For the original private checkout with completed checkpoints**, regenerate the empirical tables, plots, report and executed notebook without resimulating a single order:
 
 ```bash
 python scripts/run_liquidity.py --stage publish
