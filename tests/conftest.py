@@ -44,3 +44,39 @@ def records(opened: pd.Timestamp) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows)
+
+
+@pytest.fixture
+def queue_test_only(tmp_path, monkeypatch):
+    """Test the historical queue forecast machinery with invented coefficients."""
+    import json
+
+    from ai_hft.alpha import shadow
+
+    path = tmp_path / "test-queue.json"
+    spec = {
+        "as_of": "2026-12-12",
+        "prospective_sessions": 252,
+        "minimum_paired_scores": 150,
+        "minimum_half_scores": 60,
+        "seed": shadow.CFG["boot_seed"],
+        "block": shadow.CFG["blocks"],
+        "draws": shadow.CFG["draws"],
+        "alpha_bp": 1.0,
+        "beta_bp_per_sd": -2.0,
+        "center": 0.0,
+        "sd": 0.25,
+    }
+    path.write_text(json.dumps(spec))
+    monkeypatch.setattr(shadow, "FREEZE", path)
+
+
+@pytest.fixture
+def archived_omissions():
+    """The private exporter checks each withheld byte hash against the original."""
+    import json
+    from pathlib import Path
+
+    return json.loads(Path("results/evidence/sources.json").read_text())[
+        "archived_omissions_sha256"
+    ]

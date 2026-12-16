@@ -21,7 +21,6 @@ def main():
     os.chdir(PROJECT)
     os.environ["PYTHONPATH"] = str(PROJECT / "src")
     sys.path.insert(0, str(PROJECT / "src"))
-    os.environ.setdefault("MPLCONFIGDIR", "/private/tmp/hft-institutional-mpl")
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
     def run(*command):

@@ -108,7 +108,9 @@ def test_block_offsets_and_calendar_omission_never_relax_cutoff():
         refits.relative_skill(np.ones(10), np.ones(10), np.ones(10))
 
 
-def test_review_public_artifacts_are_linked_and_do_not_change_the_original_question():
+def test_review_public_artifacts_are_linked_and_do_not_change_the_original_question(
+    archived_omissions,
+):
     manifest = json.loads((FOLDER / "validation.json").read_text())
     assert manifest["source_sha256"] == sources()
     for f, expected in manifest["artifacts"].items():
@@ -133,4 +135,5 @@ def test_review_public_artifacts_are_linked_and_do_not_change_the_original_quest
     assert z.omitted.nunique() == 9
     costs = pd.read_csv(FOLDER / "repricing.csv")
     assert costs.query("actual_cost_case=='y05'").gain.iloc[0] == pytest.approx(reference.estimate)
-    assert Path("configs/alpha/frozen_shadow.json").exists()
+    assert "configs/alpha/frozen_shadow.json" in archived_omissions
+    assert not Path("configs/alpha/frozen_shadow.json").exists()

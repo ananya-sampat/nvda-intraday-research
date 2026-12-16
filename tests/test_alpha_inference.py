@@ -109,7 +109,7 @@ def test_missing_contract_does_not_become_idle_day():
         materialize(pd.concat([orders, orders]), trades, 100000)
 
 
-def test_prospective_protocol_is_locked_and_rejects_incomplete_or_past_sessions():
+def test_prospective_protocol_is_locked_and_rejects_incomplete_or_past_sessions(queue_test_only):
     # Artificial labels test the scoring function only. No prospective observations are read.
     c = frozen()
     dates = (

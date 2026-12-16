@@ -1,0 +1,3 @@
+model,scored_signals,target,mse_model,mse_training_mean_baseline,mse_relative_to_baseline,directional_accuracy,baseline_directional_accuracy,selected_trades,selected_net_wins
+ridge_gross,11,ret_1800,10366.5060437277,8033.3687620142,1.2904307459,0.4545454545,0.4545454545,4,0
+ridge_net,11,net_target,6978.7240229892,4975.5939821433,1.4025911375,0.6363636364,0.5454545455,3,0

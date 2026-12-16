@@ -1,0 +1,13 @@
+feature,training_n,forward_n,standardized_mean_difference,forward_outside_training_5_95_n,forward_outside_training_range_n
+strength,108,11,0.7668253574,2,0
+width,108,11,1.1415910037,2,2
+rv30,108,11,1.2556349656,7,4
+spread,108,11,1.8119490274,8,3
+relative_volume,108,11,0.0708416948,3,2
+ofi,108,11,-0.2411170361,3,0
+refill,108,11,0.0976825577,0,0
+pressure,108,11,0.0101800130,0,0
+microprice,108,11,-0.1254326069,1,1
+velocity,108,11,0.6082425510,2,0
+peer_move,107,11,-0.0018678416,6,0
+gap,108,11,0.3186737538,7,5

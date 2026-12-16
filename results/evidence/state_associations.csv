@@ -1,0 +1,10 @@
+classifier,outcome,signals,statistic,estimate,block_ci_low,block_ci_high
+continuous_hmm_probability,signed_markout_5m_bp,66,Spearman rho,-0.0511637616,-0.2343380932,0.1458449981
+simple_q75,signed_markout_5m_bp,66,high-risk minus low-risk mean,-9.5848184824,-27.1759774067,9.6148912630
+hmm_probability_0.5,signed_markout_5m_bp,66,high-risk minus low-risk mean,-4.6337864400,-16.4265089418,6.7842922332
+continuous_hmm_probability,signed_markout_30m_bp,66,Spearman rho,0.0161778520,-0.2265459845,0.2686291712
+simple_q75,signed_markout_30m_bp,66,high-risk minus low-risk mean,46.2507514260,-5.8100193377,94.7366015869
+hmm_probability_0.5,signed_markout_30m_bp,66,high-risk minus low-risk mean,7.7562470248,-52.2711863624,52.0399198201
+continuous_hmm_probability,realized_net_target_bp,66,Spearman rho,0.0439411335,-0.1741559441,0.2807115863
+simple_q75,realized_net_target_bp,66,high-risk minus low-risk mean,11.4878905384,-35.5682733790,60.8654234071
+hmm_probability_0.5,realized_net_target_bp,66,high-risk minus low-risk mean,8.1642992407,-27.4299144160,46.4829996430

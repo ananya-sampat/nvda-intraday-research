@@ -1,171 +1,105 @@
-# Strategy walkthrough: from a breakout to a completed trade
+# From a confirmed break to a flat position
 
-This is the practical companion to the research papers. It explains the five-minute reference strategy and its gross-return ridge filter in the order that decisions occur. All examples below are invented for teaching, not individual historical trades.
+The strategies share a direction rule. They differ in whether they accept an opportunity, when they start an order and which clock governs the time exit. A **basis point** (bp) is 0.01%. All dollar amounts are USD. A simulation uses a separate copy of liquidity and cash for each policy.
 
-## 1. What exactly am I trading?
+## One opportunity per date
 
-Only NVDA. CoreWeave is a source of information, not a second position. The strategy attempts at most one parent order per day. The reference accepts every qualifying opening-range breakout; the gross ridge candidate accepts a subset of those same signals.
+I observe the Nasdaq best bid $b_t$ and ask $a_t$ that have arrived by a decision time. The midpoint is $m_t=(a_t+b_t)/2$. A usable quote is positive, two-sided, uncrossed and at most two seconds old. A trade print alone cannot refresh it.
 
-| Time | Decision |
-|---|---|
-| 09:31–09:45 ET | Observe 15 exact minute-end midpoints. |
-| 09:46–11:30 | Find the first midpoint strictly outside that range. |
-| One minute after first break | Confirm that the price is still beyond the same boundary. Otherwise skip the day. |
-| At confirmation | Reference: request a trade. Ridge candidate: calculate features and apply its forecast filter first. |
-| Next five minutes | Build the position with child orders, subject to execution constraints. |
-| After first fill | Monitor stop, target, time limit and session liquidation; cancel further entry when an exit triggers. |
+1. Take **all 15** minute-end midpoints at 09:31, …, 09:45 New York time. Let $H$ and $L$ be their maximum and minimum. Reject an incomplete range or one narrower than $10^4\log(H/L)=10$ bp.
+2. From 09:46 through 11:30 find the first strict break above $H$ or below $L$. Set direction $d$ to $+1$ or $-1$ and boundary $B$ to $H$ or $L$, respectively.
+3. At the next minute endpoint $\tau$, require $d(m_\tau-B)>0$. A missing or failed confirmation ends the opportunity. I never scan the rest of the day for a replacement.
 
-The range must be at least 10 basis points wide and all 15 opening observations must be valid. One basis point is 0.01%.
+| Policy | Decision to start buying or selling | Latest ordinary time trigger |
+|:--|:--|:--|
+| Original institutional ORB | Immediately on confirmation | First fill + 30 minutes |
+| Gross and net ridge | Immediately, only if the score passes | First fill + 30 minutes |
+| Five-minute delay | Start at $\tau+5$ minutes | Confirmation + 30 minutes |
+| Entry-only LSMC | First exercise decision from minute 0 to 10 | Confirmation + 30 minutes |
+| Immediate control | Immediately on confirmation | Confirmation + 30 minutes |
+| Cash | Never | None |
 
-### Example
+A five-minute **parent** means up to five minutes of accumulation, so the delayed strategy can still be entering ten minutes after confirmation. The ten-minute historical reference starts immediately and extends accumulation to ten minutes. Ridge and the ten-minute reference belong to the four-rule forward evaluation. The [V2 shadow comparison](docs/shadow/PROTOCOL.md) tracks the original five-minute rule, fixed delay, entry-only LSMC, the immediate control and cash.
 
-Suppose the opening range is USD 199–201. At 10:00 the midpoint is 201.10 and at 10:01 it is 201.25. The long signal is confirmed at 10:01. Had the second price been 200.95, the original strategy would skip the day, not wait for another breakout.
+## Size the request, then trade what the book permits
 
-[Actual signal code](src/ai_hft/strategy/opening_range.py)
+The [small strategy](configs/final_strategy.json) used 25,000 of capital, 25 of sizing risk, 75 shares and 10,000 of exposure as limits. Its immediate-or-cancel (IOC) check required the order to fit in the available book. The mechanical 1,000× experiment scaled financial limits while keeping the depth fraction fixed.
 
-## 2. The optional prediction filter
-
-The reference trades a confirmed breakout without a predictive filter. The gross-return ridge candidate first asks whether the expected directional return is large enough to compensate for execution and risk.
-
-These are its twelve inputs, measured at confirmation.
-
-| Input | What it means |
-|---|---|
-| Strength | Distance beyond the opening-range boundary, in the trade direction. |
-| Width | Size of the opening range. |
-| Projected volatility | RMS of recent minute log returns scaled to 30 minutes. |
-| Spread | Average bid–ask spread over the last five minutes. |
-| Relative volume | Recent five-minute volume versus earlier same-clock windows. |
-| Order flow imbalance (OFI) | Signed normalized pressure from changes in bid and ask quotes and sizes. |
-| Refill | Signed imbalance of positive same-price displayed size changes. |
-| Trade pressure | Signed imbalance among quote-classified executed shares. |
-| Microprice | Five-minute average signed displacement of the depth-weighted price from midpoint. |
-| Velocity | Directional return during the confirmation minute. |
-| Peer move | Directional trailing CoreWeave return (up to 30 minutes). |
-| Gap | Directional overnight midpoint change. |
-
-Signed means multiplied by +1 for long and -1 for short where the feature definition calls for it. See the [exact feature definitions](reports/alpha/FEATURES.md).
-
-The model is ordinary linear regression with a penalty on the squared coefficients:
+For the later institutional policies, let $\sigma_1$ be the root mean square of up to 30 one-minute log changes through confirmation, requiring at least ten usable changes. I keep the risk quantity from confirmation and check a separate request ceiling at the actual start $s$.
 
 $$
-\min_{\beta_0,\beta}\sum_i(y_i-\beta_0-x_i^\top\beta)^2+20\|\beta\|_2^2.
+D=\max(0.008,\sqrt{30}\,\sigma_1),\qquad
+Q=\left\lfloor\min\left(75{,}000,\frac{10^7}{m_\tau},
+\frac{25{,}000}{m_\tau D},\frac{2{,}000{,}000}{m_s}\right)\right\rfloor .
 $$
 
-The intercept is not penalized. Missing feature values are filled with training medians and inputs standardized using training means and population standard deviations. The response for gross ridge is the signed midpoint return 30 minutes after confirmation, in basis points. This is not the realized trade return.
+With no risk estimate I request zero. **2.5 million** is a reserve assigned to each path for comparison. **2 million** caps the request valued at the start midpoint. Executed notional and marked exposure can move above or below this amount. **25,000** controls sizing, equal to 1% of the reserve. Gaps and liquidation delays can take a realized loss beyond that amount. The [aggregate capacity results](results/evidence/capacity.csv) are separate from the size calculation. There is no broker margin estimate.
 
-To decide whether to enter, subtract the average historical gap between that markout and realized simulated net return after the daily impact overlay. Then require:
+### How the order reaches the book
 
-$$
-\widehat r_{gross}-\overline{(r_{gross}-r_{net})}_{train}>0.1\,\mathrm{rv30}.
-$$
-
-For example, if predicted gross return is 32 bp, the training-average gross-to-net gap is 12 bp, and projected 30-minute volatility is 100 bp, the adjusted score is 20 bp. The hurdle is 10 bp, so the candidate trades. A score of 8 bp would fail. These numbers are illustrative; the hurdle and the fitted model are not newly optimized here.
-
-### When is the model fitted?
-
-| Scoring month | Earlier training opportunities | Scored opportunities |
-|---|---:|---:|
-| August | 62 | 15 |
-| September | 77 | 17 |
-| October | 93 | 14 |
-| November | 108 | 9 |
-
-Each fit excludes the last preceding session and all current/future months. The model is fitted once before each scoring month. The historical feature screen nevertheless reused this archive, so this is chronological evaluation, not independent validation.
-
-[Model code](src/ai_hft/alpha/evaluation.py) | [Estimation configuration](configs/alpha/estimation.json) | [Forecast notebook](notebooks/alpha/02_chronological_forecasts.ipynb)
-
-## 3. How big is the order?
-
-The original USD 25 risk-sizing budget was scaled to USD 25,000. The desired shares are the minimum of the scaled share, exposure and risk limits and the separate USD 2 million request ceiling.
+For the five-minute order the cumulative release fraction is
 
 $$
-d=\max(0.008,\widehat\sigma_{1m}\sqrt{30}),\qquad
-Q=\left\lfloor\min\left(75000,\frac{10^7}{m},\frac{25000}{md},\frac{2\cdot10^6}{m}\right)\right\rfloor.
+F(u)=1-\frac{\sinh(2(1-u))}{\sinh(2)},\qquad
+u=\min\{1,(t-s+0.5)/300\},
 $$
 
-At a hypothetical midpoint of USD 200 and a risk scale of 1%, the risk limit allows 12,500 shares but the request ceiling allows 10,000. The desired order is therefore 10,000 shares. The actual fill can be smaller. The risk budget is a sizing input, not a guarantee of maximum loss.
+with elapsed time in seconds. This front-loads the request. At a decision I use only the released shares still needed, capped by 5% of eligible venue volume already observed since the start, net of entry fills. The entry spread must be at most 8 bp. I submit against at most 25% of the displayed ask for a buy or bid for a sell.
 
-The reference capital reserve is **USD 2.5 million**, the value used in the alpha study's estimation configuration. Keep the USD 25,000 sizing risk budget (1% of that reserve) and USD 2 million request ceiling fixed. The five-minute reference reached USD 2.030 million in peak inventory exposure; its illustrative stressed reserve was USD 2.221 million. On the USD 2.5 million reserve, the historical base return was 7.12%, with a maximum base daily-close drawdown of 3.57%. These are not verified margin requirements or risk guarantees. Changing reserve alone changes return denominators; changing the risk budget changes the orders.
+At **500 ms** the child encounters the then-available book. Reject unavailable, stale or out-of-collar liquidity. The 2 bp adverse collar is measured from the touch at submission, before slippage. Fill only the accessible shares and cancel the rest. A retry needs an eligible update. Each side and price carries a record of prior consumption across price revisits. A repeated quote gives no new credit. In the reference assumption a same-price decline of 40 shares restores $0.5\times0.25\times40=5$ shares of credit. Order identities are unobservable in MBP-1. This is one model of replenishment.
 
-[Reference capital configuration](configs/alpha/estimation.json) | [Capital efficiency table](results/liquidity/tables/capital_efficiency.csv)
+### Exits and cash
 
-## 4. How do I execute 10,000 shares?
+The first fill's **arrival midpoint** anchors the 80 bp stop and 160 bp target. One-second marks trigger exits. A trigger stops new entry submissions, though a child already in flight may still arrive. Unwinding uses the latency, collar and depth checks without the entry participation schedule. The time trigger starts liquidation. It cannot guarantee the final price or instant completion. A close safeguard begins 91 seconds before the close in V2. Any unclosed inventory or outstanding order at the close invalidates the observation.
 
-Do not send the whole parent at once. The event router releases a front-loaded fraction of the desired quantity over 300 seconds:
-
-$$
-F(u)=1-\frac{\sinh(2(1-u))}{\sinh(2)},\quad 0\le u\le1.
-$$
-
-Here u is elapsed fraction of the entry window. After one minute about 34.5% of the target has been released by the schedule (before other limits).
-
-At a child decision, entry quantity is further limited by the accumulated 5% causal venue-volume budget, remaining target, exposure room, and 25% of displayed depth on the side being consumed. A buy consumes the ask; a sell consumes the bid. If the ask shows 400 shares, at most 100 are requested against that depth before other constraints.
-
-| Execution setting | Reference value |
-|---|---|
-| Entry duration | 300 seconds |
-| Child decision spacing | At least 500 ms |
-| Order latency | 500 ms |
-| Maximum quote age | 2 seconds |
-| Entry spread limit | 8 bp |
-| Price collar | 2 bp adverse from decision-side quote, before slippage |
-| Entry volume governor | 5% of observed venue volume |
-| Depth fraction | 25% |
-| Replenishment weight | 0.5 |
-
-The simulator checks the latest available valid arrival quote, permits partial execution within its liquidity credit and applies 1 bp adverse slippage per side. Its per-price, per-side ledger debits consumed depth; observed same-price reductions can retire part of that debit. This is an assumed replenishment mechanism, not an observed response to the simulated orders. Unchanged displayed shares cannot be counted again indefinitely.
-
-The five-minute reference averaged USD 1.764 million per entry; the ten-minute alternative USD 1.904 million. Longer entry increased quantity but reduced base profit on the full sample.
-
-[Router code](src/ai_hft/liquidity/router.py) | [Liquidity notebook](notebooks/liquidity/01_signal_windows_and_execution.ipynb)
-
-## 5. How do I get out?
-
-The midpoint at the first actual fill anchors the risk rules. For a long, an illustrative first-fill midpoint of USD 200 gives a stop at USD 198.40 and a target at USD 203.20. For a short, the corresponding levels are USD 201.60 and USD 196.80.
-
-The router checks one-second midpoint marks. It begins liquidation at the first of an 80 bp adverse move, 160 bp favorable move, 30 minutes from first fill or 91 seconds before the session close. The entry schedule is canceled, though an already in-flight child may arrive. Exits use the same latency, price protection and depletion accounting but the reference does not impose the entry volume governor on urgent liquidation.
-
-A trigger is not a guaranteed fill price or guaranteed holding-time ceiling. The model retries exits until flat. Unresolved inventory invalidates the scenario.
-
-## 6. How is profit calculated?
-
-Suppose an illustrative long buys 100 shares at USD 200.02 and sells all at USD 200.82, with these prices already including slippage. The cash difference is USD 80. At USD 0.008 per share for each filled order (minimum USD 0.35), two 100-share fills cost USD 1.60. Net is USD 78.40 before extra impact. Do not subtract spread or slippage again from these already-adjusted prices.
-
-The separate midpoint ledger subtracts spread, slippage, commissions and short borrow to arrive at the same cash figure. Short borrow is modeled at 10% annualized on matched FIFO lots for elapsed holding time.
-
-Extra market impact is charged as a separate hypothetical scenario. For the daily model, average relative impact on a leg is proportional to
+For signed shares $q_j$ and executable arrival touch $p_j$, the simulated cash price is $f_j=p_j(1+10^{-4}\operatorname{sign}q_j)$. On each filled child,
 
 $$
-Y\widehat\sigma\sqrt{Q/\widehat V}.
+\Delta C_j=-q_j f_j-\max(0.35,0.008\lvert q_j\rvert).
 $$
 
-The actual implementation charges incremental cumulative quantity costs on both legs using earlier-session volume and volatility estimates. The other scenario stresses realized execution-window participation. Neither is calibrated to live orders; the overlays are alternatives and do not change the simulated fill path.
+Shorts incur annualized 10% borrow until cover on FIFO lots, using a 365.25-day year. Institutional midpoint gross is $-\sum_j q_jm_j$ on flat round trips. Executed prices already include spread crossing and adverse slippage. Deducting them again would double-count costs.
 
-## 7. What actually happened?
+### A worked order fragment
 
-The comparable later evaluation contains 79 sessions and 55 confirmed opportunities. The reference trades all 55 and gross ridge selects 19.
+These numbers are illustrative. Suppose the opening range is 199.40 to 199.90. A break at 199.96 confirms one minute later at 200.00. With $D=0.01$ the risk term allows 12,500 shares. The immediate policy requests 10,000. Suppose release and observed volume allow at least 100 shares, and the ask displays 400. The side limit permits 100. At arrival the ask is still 200.01 and within the collar. The cash price including slippage is 200.030001.
 
-| Policy | Base net USD | After daily impact USD | After participation stress USD |
-|---|---:|---:|---:|
-| Five-minute reference | 138,598 | 101,268 | 38,536 |
-| Gross ridge | 139,277 | 126,666 | 111,369 |
+Suppose no more entry is possible. When the time exit arrives, the bid is 200.81 with enough accessible depth. The simulated sell price is 200.789919. These two fills generate $100(200.789919-200.030001)=75.9918$ before commissions and $75.9918-2(0.80)=74.3918$ after them. Neither an impact overlay nor short borrow enters this long example.
 
-The ridge candidate's additional cost tolerance is 41.57 bp versus 13.53 bp for the reference. That is aggregate base net divided by executed entry dollars, not a guaranteed profit per trade. Its mean daily incremental impact-adjusted profit is about USD 322, with a simultaneous interval spanning zero. Removing November leaves only USD 2,595 after daily impact. The stronger point estimate does not establish reliable alpha.
+## Ridge selects, LSMC waits
 
-## 8. The final research conclusion is NOT a third trading rule
+### Two ways to forecast the same trade
 
-A separate one-variable model predicts impacted net returns from signed microprice displacement measured over the four minutes ending at the first break. It is issued only after confirmation. It is not the twelve-feature gross ridge and has no entry threshold.
+The twelve features cover breakout strength, range width, projected volatility, spread, relative volume, order-flow imbalance, same-price replenishment, signed prints, microprice displacement, confirmation velocity, CRWV momentum and the overnight gap. The [feature definitions and limits](reports/alpha/FEATURES.md) explain the construction. Trade direction in the pressure feature comes from comparing prints with earlier quotes. It is an estimate. CRWV is an input, never a leg of these trades.
 
-The retrospective forecast reduced squared error by 7.31%, but its wider simultaneous confidence interval crosses zero. It is frozen for a 252-session prospective shadow test without orders or refitting. A successful forecast would require a separate trading evaluation.
+At a new month use eligible earlier sessions, exclude the immediately preceding session, impute training medians and standardize on that fold. With at least 30 paired training outcomes, [ridge](src/ai_hft/alpha/evaluation.py) fits
 
-[Prospective protocol](reports/alpha/PROSPECTIVE_PROTOCOL.md) | [Selection audit](reports/alpha/SELECTION_AUDIT.md)
+$$
+\min_{\alpha,\beta}\sum_i(y_i-\alpha-x_i^\top\beta)^2+20\lVert\beta\rVert_2^2.
+$$
 
-## Where to go next
+Let $R=10^4d(m_{\tau+1800}/m_\tau-1)$ be the 30-minute markout and $Z$ the actual simulated net basis points on entry notional after the earlier square-root charge. Gross ridge uses $\widehat R-\overline{(R-Z)}_{\rm train}$. The gap includes the different exit path as well as costs. Net ridge uses $\widehat Z$. Submit only if the score exceeds $0.1\,\mathrm{rv30}$, where $\mathrm{rv30}=10^4\sqrt{30}\,\sigma_1$. A direction forecast by itself cannot justify a trade.
 
-- Read [the short research summary](README.md) for the overall findings.
-- Use [the execution notebook](notebooks/liquidity/01_signal_windows_and_execution.ipynb) to understand how the larger orders are built.
-- Use [the forecasting notebook](notebooks/alpha/02_chronological_forecasts.ipynb) to understand the model comparison.
-- Consult [the alpha paper](reports/alpha/RESEARCH_PAPER.pdf) for the complete statistical and economic analysis.
+### A stopping decision in real time
 
-These examples are educational. All historical results are simulations on reused data, and no candidate passed the study's deployment criteria.
+At $k=0,\ldots,10$ minutes after confirmation observe elapsed minutes, signed distance from the boundary, signed last-minute return, five-minute volatility from second marks, spread and bid–ask size imbalance. A separate fit at each step makes the time coordinate constant within that fit. I use monthly expanding training, one session of embargo, at least 60 eligible training signals, training-only median imputation and standardization, and ridge penalty 10.
+
+For each completed training day let $Y_k$ be the signed barrier-or-deadline midpoint return from step $k$ less **that day's** original ORB base costs per entry dollar, in bp. This proxy uses the same daily cost for each hypothetical start. The older median-hurdle description was inaccurate. The [V2 specification](configs/shadow/v2.json) records the implemented convention. No cost realized today can enter today's state.
+
+The [backward fits](src/ai_hft/optimal_stopping.py) estimate immediate value $\widehat E_k$ from $Y_k$. Starting with $V_{10}=\max(0,Y_{10})$, regress $V_{k+1}$ on $x_k$ for continuation $\widehat C_k$ and propagate
+
+$$
+V_k=\max\{0,Y_k,\widehat C_k(x_k)\}.
+$$
+
+This is an approximation. Using realized training rewards and in-sample fitted continuation inside a maximum can be optimistic. The online action uses only predictions. Enter if $\widehat E_k>\max(0,\widehat C_k)$. Otherwise wait. At minute ten continuation is zero, so abandon a nonpositive opportunity. A missing state also waits until expiry.
+
+**Example.** At confirmation, estimated entry of 3 bp versus continuation of 4 bp means wait. At minute one, 2 bp versus 1 bp means enter. On a different path with no earlier exercise and a terminal value of −2 bp, abandon and hold cash. “Enter” starts the router. There is no guaranteed execution at the decision midpoint.
+
+The analogy to a Bermudan option is the discrete exercise calendar and backward regression. Here I am estimating a trading reward under the physical distribution of returns with costs and limited liquidity. There is no replicating portfolio, risk-neutral measure or arbitrage-free option price.
+
+## Impact and rejected alternatives
+
+I run two separate stresses. The square-root scenario uses $Y=0.5$, lagged volatility and lagged Nasdaq volume, applied incrementally to cumulative quantity per leg. The participation scenario deducts $25\sqrt{Q/V}$ bp on each leg's notional. Its entry-volume denominator starts at confirmation even for a delayed policy, making this stress potentially lenient on the delay. See [exact formulas](docs/shadow/EXECUTION.md) and the [sampling reconciliation](docs/RESULTS.md).
+
+A 75th-percentile volatility or spread veto and a two-state Gaussian hidden Markov filter both removed winners and lost money on the reused sample. The hidden state was weakly associated with subsequent returns. A separate exit regression called for liquidation on a negative predicted five-minute continuation from eligible minute checks between five and 29. It shortened exposure and lost 94,922 dollars on the fixed-deadline comparison. The [timing study](notebooks/04_optimal_entry.ipynb) therefore leaves this policy out of the proposed prospective comparison. None of the remaining policies has an independently established trading edge.

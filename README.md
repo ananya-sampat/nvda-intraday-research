@@ -1,147 +1,99 @@
-# How much NVDA can an intraday strategy actually trade?
+# When should I enter an NVDA breakout?
 
-*An extension of my opening-range research into institutional execution, market microstructure and return forecasting.*
+I started this project with two companies. Nvidia supplies the GPUs that CoreWeave uses to sell computing capacity. If news moves one stock first, is there time to trade the other? My lead–lag, spread and reversal experiments gave me little reason to put money behind that idea. They did leave me with a better question. **When a price starts moving, how much of the move is left by the time I can build a position?**
 
-[**Start here: strategy walkthrough**](STRATEGY.md) | [Original project](https://github.com/ananya-sampat/nvda-intraday-research/tree/main) | [Full alpha paper (PDF)](reports/alpha/RESEARCH_PAPER.pdf) | [Reproduction guide](reports/PUBLICATION.md)
+I followed that question from a small opening-range trade to event-by-event execution, a failed forward test and a decision about whether to wait. The most useful result was the failure. All four rules I froze lost money on the next fourteen sessions, even before costs. Two later timing rules look better in hindsight. They still need a new test.
 
-## The short version
+[Research paper](paper/nvda.pdf) · [Strategy and worked examples](STRATEGY.md) · [Run the analysis](REPRODUCIBILITY.md) · [Shadow dashboard](docs/shadow/README.md)
 
-My original NVDA strategy was profitable in a historical simulation, but the average position was only worth about USD 1,922. I wanted to find out what would happen if I tried to trade roughly a thousand times as much.
+## What counts as a breakout?
 
-That led to two separate questions: could I actually build a position that large, and could I identify the breakouts worth spending that much on?
+I take the highest and lowest of **15 minute-end bid–ask midpoints**, from 09:31 to 09:45 New York time. I look for the first close outside that range by 11:30. The next minute must close beyond the same boundary. A failed confirmation ends the opportunity for the day. I buy an upside break or sell a downside break.
 
-The research uses 163 previously examined trading sessions (April–November 2026), with more than 506 million normalized NVDA Nasdaq event records. The results are simulations, not live fills.
+In the institutional version, **five minutes** describes the time available to build the position *after* I decide to enter. The original time exit starts 30 minutes after the first simulated fill. An 80 basis point stop or a 160 basis point target can start liquidation sooner. Selling the position takes time too.
 
-## 1. What is the strategy?
+## My professor asked what would happen at 1,000 times the size
 
-The five-minute institutional reference trades the same morning breakout as my original project. The gross-return ridge candidate adds a forecast filter before placing an order.
+From April 1 through November 20, 2026, the small strategy completed 93 trades over 163 sessions. It earned a simulated **$256.30** after $120.56 in costs. Its average entry was just $1,921.60. Multiplying the capital and risk limits by 1,000 raised average entry to $3,151.11. I was still asking the entire order to fit at the best displayed price.
 
-```mermaid
-flowchart TD
-    A[Observe first 15 minute-end midpoints] --> B[First breakout]
-    B --> C{Confirmed one minute later?}
-    C -->|No| D[Skip day]
-    C -->|Yes| E[Calculate desired position]
-    E --> F{Optional ridge filter passes?}
-    F -->|No| D
-    F -->|Yes or reference| G[Build parent over five minutes]
-    G --> H[Monitor stop, target and time]
-    H --> I[Liquidate position]
-```
+I compared the request with volume observed on Nasdaq after each signal. That is a scale diagnostic using future information, not an execution estimate; the feed covers one venue, not consolidated US trading. My data source was Databento; the underlying market feed was Nasdaq TotalView-ITCH (`XNAS.ITCH`, MBP-1).
 
-| Parameter | Five-minute reference and ridge candidate |
-|---|---|
-| Instrument | NVDA only |
-| Signal | 15-minute opening range, one-minute confirmation |
-| Reference capital reserve (illustrative) | USD 2.5 million |
-| Entry request ceiling | USD 2 million |
-| Position-sizing risk budget | USD 25,000 |
-| Entry duration | 5 minutes, front-loaded |
-| Execution constraints | 25% of consumed-side depth; 5% causal entry participation |
-| Order latency | 500 ms |
-| Exit triggers | 80 bp stop, 160 bp target, 30 minutes from first fill, or session liquidation |
-| Ridge filter | Optional; predict signed 30-minute return, adjust for historical gross-to-net gap, apply volatility hurdle |
+![Average position size and base net profit under six execution conventions](results/publication/capacity.png)
 
-I use USD 2.5 million as the reference capital reserve, with a USD 2 million entry request ceiling and an independently specified USD 25,000 sizing risk budget (1% of the reserve). Actual entry value can be lower; the reserve is not a verified broker margin requirement. Exit triggers are not guaranteed fill prices. The ridge candidate is a research comparison, not a deployed strategy.
+*The two one-second simulations change the depth constraint. The event simulations also observe changes between seconds. Each row is a separate replay of the same dates.*
 
-[Read the worked trade example, all 12 predictors, sizing formula and execution rules →](STRATEGY.md)
+The ten-minute schedule reached **$1.904 million per trade, about 991× the original average**. Yet it earned $169,928, less than the five-minute schedule's $178,070. The extra gross dollars failed to cover the extra cost of trading. The five-minute result could absorb only 8.41 more basis points per round trip. The [aggregate capacity and cost table](results/evidence/capacity_impact.csv) shows that a participation-based stress turned the five-minute result negative. The book cannot tell me how the market would have reacted to my orders.
 
-## 2. Why couldn't I just increase capital?
+## Could I tell which trades were worth taking?
 
-The initial capacity experiment mechanically scaled the original USD 25,000 allocation by 1,000 to USD 25 million. This was a historical scaling test, not the capital reserve of the later strategy. Increasing the original risk and exposure limits left the strategy constrained by displayed liquidity. Splitting an order into smaller children and accounting for event-level book changes allowed the simulator to execute more over time.
+I fitted two ridge regressions using twelve observations available at confirmation, including order flow, depth imbalance, volatility and CoreWeave's recent move. One forecast the next 30 minutes' price change and allowed for the historical gap between that move and net returns. The other forecast net returns directly.
 
-| Execution model | Mean entry notional (USD) | Net P&L (USD) |
-|---|---:|---:|
-| Original small-order IOC | 1,922 | 256 |
-| Original IOC with 1,000× nominal allocation | 3,151 | 81 |
-| Conservative parent, smaller displayed side | 544,298 | 64,785 |
-| Same parent, side actually consumed | 976,744 | 143,127 |
-| Event-driven five-minute parent | 1,764,283 | 178,070 |
-| Event-driven ten-minute parent | 1,904,468 | 169,928 |
+On 79 previously examined sessions from August 3 through November 20, gross ridge chose 19 of 55 opportunities. Under a square-root impact assumption it earned $126,666 against $101,268 for the five-minute breakout. Removing November left gross ridge with $2,595. Its estimated advantage was also small relative to the uncertainty in paired daily results.
 
-All rows use 163 sessions and modeled base costs before additional impact. The last two impose a separate USD 2 million request ceiling. The execution rules and completed trade populations differ.
+### Then all four frozen rules lost money
 
-![Capacity and execution](results/liquidity/figures/02_sampled_and_event_capacity.png)
+I evaluated the rules on **November 23 through December 11, 2026**. These 14 sessions were new to the frozen comparison when I first scored them. They include 11 confirmed signals. Gross below uses arrival midpoints on simulated inventory. Base net includes the spread, slippage, commissions and short borrow. The two impact columns deduct alternative charges separately. All figures are USD, rounded to the nearest dollar.
 
-The ten-minute router reached **991×** the original average entry value, but earned less than the five-minute router. A hypothetical USD 2 million order represented a median 2.39% of subsequent five-minute Nasdaq prints; that does not guarantee accessible liquidity.
+| Frozen rule | Trades | Gross | Base net | Square root, Y = 0.5 | Participation, K = 25 |
+|:--|--:|--:|--:|--:|--:|
+| Five-minute ORB | 11 | −44,794 | −52,683 | −58,666 | −62,531 |
+| Ten-minute ORB | 11 | −40,615 | −48,584 | −53,772 | −56,718 |
+| Gross ridge | 4 | −27,678 | −30,946 | −33,522 | −34,635 |
+| Net ridge | 3 | −20,861 | −22,227 | −23,038 | −23,659 |
 
-## 3. What happens when I include market impact?
+Net ridge lost less than the original rule. Both impact-adjusted **relative** differences survived the [nine-test Holm correction](results/evidence/forward_inference.csv). The base difference did not. Every trade either selector took lost money.
 
-The five-minute reference earned USD 178,070 after modeled spreads, commissions, slippage and borrow. Its remaining round-trip cost tolerance was only 8.41 bp of total executed entry notional.
+## What changed after the break?
 
-On the common 158 dates with lagged impact inputs, a square-root impact scenario reduced profit from USD 165,763 to USD 92,371. An alternative participation stress produced a USD 13,993 loss over all 163 dates.
+Eight of the eleven signals moved against the trade by minute five. Eight original positions eventually hit the stop. Those are different measurements. A markout follows the unrestricted price path even if the position has already closed.
 
-![Market impact sensitivity](results/liquidity/figures/03_capacity_and_impact.png)
+![Signed midpoint changes at six horizons, with pointwise block intervals and the forward median](results/publication/reversal.png)
 
-### Capital efficiency at the USD 2.5 million reference reserve
+*The comparison here uses all 120 earlier signals from April through November 20. At 30 minutes the later mean had recovered to +27.8 bp while the median was still −7.3 bp.*
 
-| Five-minute reference metric | Historical result |
-|---|---:|
-| Mean executed entry notional | USD 1,764,283 |
-| Peak inventory exposure | USD 2,030,176 |
-| Illustrative stressed reserve | USD 2,220,862 |
-| Base net return (163 sessions) | 7.12% |
-| Net return after daily square-root impact (158 sessions) | 3.69% |
-| Net return under adverse participation stress (163 sessions) | −0.56% |
-| Maximum base daily-close drawdown | 3.57% |
+Opening volatility and spreads were higher. I tried vetoing trades when either variable was unusually high. I also fitted a two-state hidden Markov model using only earlier observations and filtered its probabilities as data arrived. Both filters lost money on the combined sample. Recognizing a volatile morning told me little about whether the next break would pay.
 
-These returns are cumulative, not annualized. The stressed reserve combines historical peak exposure, an illustrative 5% price gap and observed base drawdown; it does not establish actual funding or short margin requirements. Changing the reserve denominator does not change the simulated trades, which retain their original sizing and execution rules.
+## What if I waited instead?
 
-[Capital efficiency table](results/liquidity/tables/capital_efficiency.csv)
+I compared a fixed five-minute wait with a least-squares Monte Carlo policy that estimates the value of entering now versus waiting another minute. Both retain the original protective exits. Both start the 30-minute deadline at confirmation. I added an immediate-entry control with that same clock.
 
-Even before additional impact, the 95% block-bootstrap interval for mean daily net P&L was −417 to +2,624 USD. Neither impact model is calibrated to live institutional orders.
+The table uses **93 common sessions from August 3 through December 11**, including the failed 14-session test. Each strategy has a separate simulated account. The **$2.5 million reserve** gives returns a common denominator. The **$2 million ceiling** caps the request at the decision midpoint. The **$25,000 risk budget** scales shares down as volatility rises. It cannot cap the loss on a gap or guarantee enough margin.
 
-## 4. Can I trade fewer, better breakouts?
+| Policy | Trades | Base net (USD) | Daily Sharpe, annualized |
+|:--|--:|--:|--:|
+| Five-minute ORB, original clock | 66 | 85,915 | 1.37 |
+| Ten-minute ORB | 66 | 104,090 | 1.70 |
+| Gross ridge | 23 | 108,330 | 2.52 |
+| Net ridge | 23 | 84,070 | 2.39 |
+| Volatility or spread veto | 43 | −4,832 | −0.11 |
+| Hidden Markov veto | 15 | −5,508 | −0.18 |
+| Immediate, fixed deadline | 66 | 86,047 | 1.37 |
+| Wait five minutes, fixed deadline | 66 | 184,693 | 3.55 |
+| LSMC entry only, fixed deadline | 34 | 139,794 | 4.73 |
+| Learned exit only, fixed deadline | 66 | −94,922 | −3.00 |
+| Cash | 0 | 0 | — |
 
-I tested a ridge model using twelve predictors: breakout strength, opening-range width, volatility, spread, relative volume, order flow, refill, trade pressure, microprice, confirmation velocity, CoreWeave's recent move and the overnight gap.
+[Common sample](results/evidence/common.csv) · [Timing comparisons](results/evidence/timing_inference.csv) · [Reconciliation of impact estimates](docs/RESULTS.md)
 
-The models were trained on earlier months and evaluated on the next month. They use the same five-minute execution mechanism as the reference.
+Waiting five minutes improved base net by $1,062 per session against the original clock. The simultaneous 95% interval ran from **−$339 to +$2,463**. No timing improvement survived adjustment across the 23 comparisons. The learned exit cut positions short and lost money. I kept the hard exits.
 
-| Simulated policy | Trades | Base cost room (bp) | Net after daily impact (USD) | Net after participation stress (USD) |
-|---|---:|---:|---:|---:|
-| Five-minute reference | 55 | 13.53 | 101,268 | 38,536 |
-| Ten-minute reference | 55 | 14.63 | 114,100 | 60,820 |
-| Ridge on gross return | 19 | 41.57 | 126,666 | 111,369 |
-| Ridge on net return | 20 | 29.89 | 93,494 | 72,555 |
+I had already seen the November reversals when I asked whether to wait. Fitting each month using only the past prevents one kind of leakage. It cannot make me forget why I asked the question.
 
-These are comparable results on 79 reused August–November sessions. The reference made USD 138,598 before added impact; gross ridge made USD 139,277 with 19 rather than 55 trades. Cost room means additional break-even round-trip cost relative to entry dollars. The two impact scenarios are alternatives (Y = 0.5 or K = 25).
+## Where the project stands
 
-The improvement looked interesting, but removing November left just USD 2,595 of gross ridge's daily-impact-adjusted profit. No candidate passed the statistical promotion criteria.
+My [shadow system](docs/shadow/README.md) takes one event at a time. The ORB, fixed wait, LSMC entry, immediate control and cash share observations but maintain independent inventory and accounts. Replaying 93 sessions matched **185,305 simulated child fills** across the trading paths. That checks implementation consistency. No broker received an order.
 
-## 5. What is the final research conclusion?
+The historical and streaming studies used different sampling frequencies for lagged volatility. On the same 93 dates, the original ORB's square-root result moved from $42,602 to $43,773. [The reconciliation](results/evidence/impact_bridge.csv) holds fills fixed and explains the difference. The base results above are unaffected.
 
-One separate predictor looked promising: the microprice displacement opposing a breakout during the four minutes before its initial break. A retrospective one-variable forecast reduced squared error by 7.31%, but its simultaneous confidence interval across 82 comparisons was [−1.93%, +16.55%].
+The next test would use 252 new full sessions. V2 still needs live-feed testing, an independently operated receipt service and approved enrollment. **There is no prospective V2 performance.**
 
-I froze that forecast for a prospective 252-session shadow study. It is not the twelve-feature ridge trading candidate, has no trading threshold and does not authorize orders. The historical results do not yet justify live capital.
+### Read the calculations
 
-## Where to find everything
+The four notebooks run from aggregate tables without market credentials. They follow the questions in order.
 
-Start with the [strategy walkthrough](STRATEGY.md). The long papers are supporting evidence, not required reading to understand the trading rule.
+1. [How much of a breakout can I trade?](notebooks/01_signal_and_execution.ipynb)
+2. [Can the book tell me which trades to take?](notebooks/02_features_and_ridge.ipynb)
+3. [What failed on the next fourteen sessions?](notebooks/03_forward_and_regimes.ipynb)
+4. [Is waiting worth more than entering now?](notebooks/04_optimal_entry.ipynb)
 
-| Question | Short explanation | Detailed research |
-|---|---|---|
-| How does the strategy trade? | [Strategy walkthrough](STRATEGY.md) | [Signal](src/ai_hft/strategy/opening_range.py), [router](src/ai_hft/liquidity/router.py), [forecast](src/ai_hft/alpha/evaluation.py) |
-| Why does capacity saturate? | [Capacity summary](reports/institutional/EXECUTIVE_SUMMARY.md) | [Paper](reports/institutional/RESEARCH_PAPER.md), [notebooks](notebooks/institutional/) |
-| Can I obtain larger positions? | [Liquidity summary](reports/liquidity/EXECUTIVE_SUMMARY.md) | [Paper](reports/liquidity/LIQUIDITY_STUDY.md), [notebook](notebooks/liquidity/) |
-| Does the ridge filter help? | [Alpha summary](reports/alpha/EXECUTIVE_SUMMARY.md) | [PDF](reports/alpha/RESEARCH_PAPER.pdf), [notebooks](notebooks/alpha/) |
-| How reliable is the evidence? | [Selection audit](reports/alpha/SELECTION_AUDIT.md) | [Prospective protocol](reports/alpha/PROSPECTIVE_PROTOCOL.md) |
-| Where are the results? | [Repository guide](REPOSITORY_GUIDE.md) | [Capacity](results/institutional/), [liquidity](results/liquidity/), [alpha](results/alpha/) |
-
-## Reproduce the research
-
-Use Python 3.12 and the [public reproduction guide](reports/PUBLICATION.md). The public aggregates and notebooks can be inspected without a market-data purchase; exact replay requires licensed data and private checkpoints.
-
-```bash
-git clone --branch institutional-research https://github.com/ananya-sampat/nvda-intraday-research.git
-cd nvda-intraday-research
-python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-final.txt
-python -m pip install -e . --no-deps
-python -m pytest -q
-python scripts/verify_alpha_discovery.py
-```
-
-**Methods:** Python, NumPy, Pandas, SciPy, scikit-learn; event-driven execution, ridge regression, chronological estimation, block bootstrapping and simultaneous inference.
-
-All results are historical counterfactual simulations on reused data. Raw licensed market data and private execution ledgers are not distributed with the research.
+The [paper source](paper/nvda.tex), [data boundaries](data/README.md) and [publication and data-provenance note](docs/PUBLICATION.md) explain what can be reproduced here. Market records, reconstructable price series, private forecasts, fitted models and trade ledgers stay outside this checkout. Permission to redistribute derived aggregate results is not confirmed by the public vendor terms alone; see the provenance note.

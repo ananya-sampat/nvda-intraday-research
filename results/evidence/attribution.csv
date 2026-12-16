@@ -1,0 +1,5 @@
+decomposition,group,trades,gross_pnl_usd,net_pnl_usd
+side,long,4,-7407.2049999980,-9972.4864800006
+side,short,7,-37386.8150000044,-42710.6724960249
+exit_reason,stop,8,-40239.1850000046,-45762.7325590249
+exit_reason,time,3,-4554.8349999977,-6920.4264170006

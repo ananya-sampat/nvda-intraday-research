@@ -1,0 +1,350 @@
+% Build from paper/ using two passes of pdflatex -no-shell-escape nvda.tex.
+\documentclass[11pt,letterpaper]{article}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[letterpaper,top=.96in,bottom=.94in,left=1.03in,right=1.03in,headheight=23pt,headsep=14pt,footskip=33pt]{geometry}
+\usepackage{amsmath}
+\usepackage{newpxtext,newpxmath}
+\usepackage[semibold,scaled=.96]{sourcesans}
+\usepackage{microtype,graphicx,booktabs,array,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{183653}
+\definecolor{sea}{HTML}{006D61}
+\definecolor{slate}{HTML}{40596C}
+\definecolor{line}{HTML}{B8CBCF}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdfdisplaydoctitle=true,
+ pdftitle={Intraday Predictability, Institutional Execution, and Optimal Entry Timing: Evidence from NVDA},
+ pdfauthor={Ananya Sampat},pdfsubject={An empirical study of execution and decision timing on previously examined Nasdaq data},
+ pdfcreator={LaTeX},pdfproducer={pdfTeX}]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6.2pt plus .7pt minus .5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\runningfoot}{\fancyfoot[L]{\sffamily\small\color{slate}Ananya Sampat\quad\textcolor{line}{/}\quad December 2026}
+\fancyfoot[R]{\sffamily\small\color{navy}\bfseries\thepage}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{navy}\bfseries NVDA \quad\textcolor{line}{/}\quad Intraday trading research}
+\fancyhead[R]{\sffamily\small\color{slate}\nouppercase{\leftmark}}
+\runningfoot
+\renewcommand{\headrule}{\hbox to\headwidth{\color{line}\leaders\hrule height .45pt\hfill}}
+\fancypagestyle{cover}{\fancyhf{}\runningfoot\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\newcommand{\parttitle}[3]{\newpage\markboth{#2}{}\pdfbookmark[1]{#3}{sec#1}%
+{\sffamily\bfseries\color{sea}\small #1\quad\MakeUppercase{#2}\par}\vspace{.03in}
+{\sffamily\bfseries\color{navy}\fontsize{20}{23}\selectfont #3\par}\vspace{2pt}}
+\newcommand{\subt}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{sea}#1\par}\nopagebreak}
+\newcommand{\note}[1]{\par{\small\sffamily\color{slate}#1\par}}
+\newcommand{\illustration}[3]{\par\vspace{3pt}\noindent\includegraphics[width=\linewidth]{../results/publication/#1.png}\par\vspace{-2pt}\note{\textbf{Figure #2.} #3}}
+\newcommand{\beginblock}{\par\begingroup\sffamily\small\centering}
+\newcommand{\finishblock}{\par\endgroup}
+\newcommand{\reference}[2]{\hangindent=1.2em\hangafter=1\href{https://doi.org/#1}{#2}\par}
+\newcommand{\USD}{\text{USD}}
+\newcommand{\bp}{\,\mathrm{bp}}
+\begin{document}
+\thispagestyle{cover}
+\pdfbookmark[0]{Intraday trading in NVDA}{start}
+{\sffamily\color{sea}\bfseries EMPIRICAL FINANCE \quad\textcolor{line}{/}\quad DECEMBER 2026\par}
+\vspace{7pt}
+{\sffamily\bfseries\color{navy}\fontsize{25}{28.5}\selectfont
+Intraday Predictability, Institutional\\
+Execution, and Optimal Entry Timing:\\
+Evidence from NVDA\par}
+\vspace{5pt}
+{\sffamily\Large Ananya Sampat\par}
+\vspace{5pt}
+{\color{sea}\hrule height 1.05pt}
+\vspace{7pt}
+\subt{Abstract}
+Can an intraday price pattern survive the time required to trade it? I examine the first confirmed break of NVDA's opening range using Nasdaq top-of-book events. Spreading the order over ten minutes increased mean simulated entry size from \$1,922 to \$1.904 million. Extending accumulation from five to ten minutes nevertheless reduced net profit. A ridge selector appeared to concentrate returns in fewer trades. On the next 14 sessions, all four frozen rules lost money even at the arrival midpoints of their simulated fills.
+
+The later signals often reversed soon after confirmation. I therefore compared filtering, waiting and early liquidation. On 93 previously examined sessions the five-minute delay gained \$1,062 per session relative to immediate entry. Its simultaneous 95\% interval was $[-339,\,2{,}463]$ dollars. The apparent timing advantage motivates a prospective experiment. Neither the retrospective search nor the historical streaming rehearsal establishes an independent trading edge.
+
+\subt{The question behind the order}
+I began with a relationship between companies. Nvidia supplies accelerators and CoreWeave sells computing capacity built around them. An economic link might transmit news across stocks, yet a trade requires a predictable price change \emph{after} the news is observed. My earlier lead--lag, relative-value and reversal tests gave me little basis for an executable two-stock rule. I kept CRWV as a possible predictor and narrowed the traded instrument to NVDA.
+
+One earlier result disappeared when I required the quote at order arrival. Allowing an order to wait for a later suitable quote had changed which moves it could capture. This was a reason to track the clock explicitly, even before considering larger orders.
+
+A professor asked what would happen if I traded a thousand times as much. That question changed the unit of analysis. I could no longer model entry as a single price on a chart. I had to distinguish a signal, a request, a sequence of partial fills and the position I could actually unwind.
+\vfill
+\note{Research scope \enspace All amounts are simulated US dollars. Market data provided by Databento; underlying source: Nasdaq TotalView-ITCH (XNAS.ITCH, MBP-1), a venue-specific top-of-book feed. The repository excludes market records and individual execution logs. Account-specific public redistribution rights for the included non-reconstructable aggregates have not been independently confirmed; see the data-provenance note. No broker orders or live results enter this study.}
+
+\parttitle{01}{Data and identification}{What was known when the trade began?}
+From April 1 through November 20, 2026, I observed 163 regular sessions and 120 confirmed breakout opportunities. The event feed contains many book changes, but these are not independent trading observations. Many book changes can improve the reconstruction of an order without supplying additional independent observations of a return forecast.
+
+\beginblock
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}
+\toprule
+2026 window & Sessions & Signals & Purpose\\
+\midrule
+Apr 1--Nov 20 & 163 & 120 & Original signal and capacity\\
+Aug 3--Nov 20 & 79 & 55 & Earlier monthly model scores\\
+Nov 23--Dec 11 & 14 & 11 & Frozen four-rule evaluation\\
+Aug 3--Dec 11 & 93 & 66 & Reused common comparison\\
+\bottomrule
+\end{tabular*}
+\finishblock
+\note{\textbf{Table 1.} Windows overlap. The final row joins the preceding two. April through July supply initial estimation history. The 14 later dates include the scheduled short session on November 27.}
+
+\subt{From an event to an observation}
+XNAS.ITCH records the displayed Nasdaq bid, ask and sizes, as well as trades on this venue. It cannot establish the national best quote, consolidated share volume or hidden supply. Let $t_e$ and $t_c$ denote the exchange and provider capture timestamps. Historical availability starts at $\max(t_e,t_c)$. This is an assumption about data delivery. It excludes local network and processing delays that a live implementation must observe.
+
+I use the last eligible two-sided quote at a scheduled endpoint. A locked, crossed, missing or stale book makes that quote unusable. A print adds to observed volume without renewing quote age. The primary age limit is two seconds.
+
+\subt{One break, one chance}
+Let $m_t=(a_t+b_t)/2$ for ask $a_t$ and bid $b_t$. Take the highest and lowest of the 15 minute-end observations from 09:31 to 09:45 New York time. Require all 15 and $10^4\log(H/L)\ge10$. The first subsequent minute ending above $H$ or below $L$ by 11:30 determines direction $d\in\{+1,-1\}$ and boundary $B\in\{H,L\}$. At the next minute $\tau$, accept only if $d(m_\tau-B)>0$. A failed confirmation uses up the day's opportunity.
+
+The signed markout at horizon $h$ is
+\[
+ R_h=10^4d\left(\frac{m_{\tau+h}}{m_\tau}-1\right).
+\]
+It measures the subsequent price path in basis points. A positive $R_h$ can coexist with a trading loss if the path hits a stop first or the order fills late. This distinction becomes central to the forward results.
+
+\parttitle{02}{Capacity}{Why the original order barely scaled}
+The original simulation allocated \$25,000, risked \$25 for sizing and capped exposure at \$10,000 and 75 shares. Immediate-or-cancel (IOC) orders were limited by displayed depth. I required the order to fit instead of waiting for a convenient quote. Of 120 opportunities, 93 completed a round trip. Gross profit of \$376.86 fell to \$256.30 after modeled costs. The pointwise 95\% block interval for mean daily net profit ran from $-\$0.09$ to $\$3.17$.
+
+I next multiplied the financial limits by 1,000. With a \$25 million allocation but the old liquidity test, mean entry reached only \$3,151 and net profit fell to \$80.71. The size restriction came largely from the way the order was submitted. A buy at the ask does not also need to consume the bid.
+
+\illustration{capacity}{1}{The two one-second cases compare a two-sided decision constraint with executable-side sizing. Event rows change scheduling and observation as well. The first two rows completed 93 and 78 trades. The other four completed 120 each. Lengths are linear and labels retain the small values.}
+
+\subt{What the tape can establish}
+At the median across signals a \$2 million order represented 2.39\% of the next five minutes' observed Nasdaq share volume. On 114 of 120 signals the fraction was at most 5\%. At the exit it met that threshold on only 96 dates. I use these future windows as diagnostics, never as an input to the order.
+
+A one-second projection retained a median 0.56\% of the shares added at unchanged prices measured at event frequency during entry. Many additions vanished quickly. An increase may be canceled, and a posted order may disappear while a child is in flight. The measurement establishes that sampling misses changes. It cannot establish how many shares a trader could capture.
+
+\parttitle{03}{Trading costs}{How much of the move survives execution?}
+In the later comparison I assigned a \$2.5 million reference reserve to each policy. Let $\sigma_1$ be the root mean square of up to 30 one-minute log changes ending at confirmation, with at least ten usable observations. At entry start $s$, the risk and request constraints give
+\[
+ D=\max(0.008,\sqrt{30}\,\sigma_1),\qquad
+ Q=\left\lfloor\min\left(75{,}000,\frac{10^7}{m_\tau},\frac{25{,}000}{m_\tau D},
+ \frac{2{,}000{,}000}{m_s}\right)\right\rfloor .
+\]
+At a \$200 midpoint and $D=1\%$, the \$25,000 risk budget allows 12,500 shares but the request ceiling allows 10,000. The reserve normalizes returns. The ceiling limits the initial request. Neither guarantees funding, a fill or a bound on losses.
+
+\subt{Release, arrival and liquidation}
+For an accumulation window of length $T$, the fraction released by time $t$ is
+\[
+ F(u)=1-\frac{\sinh(2(1-u))}{\sinh(2)},\qquad
+ u=\min(1,(t-s+0.5)/T).
+\]
+For the primary five-minute schedule $T=300$ seconds. I cap entry by 5\% of qualifying volume observed since $s$ and by 25\% of displayed executable-side depth. Entry requires a spread of at most 8 bp. A marketable limit protects the submitted touch by 2 bp. After 500 ms a child either trades against eligible arrival liquidity or expires in whole or part. There is no search for a later favorable quote.
+
+At each price I carry forward a debt for simulated consumption. A same-price decline of 40 shares gives back at most five shares of credit, half the decline times 25\%. Neither a repeated quote nor a price revisit resets that debt. Half-credit is an assumption about unidentified supply.
+
+The first fill's arrival midpoint anchors an 80 bp stop and a 160 bp target. A trigger halts new entry submissions and initiates the unwind. Liquidation retains latency, depth and collar checks, without the entry participation schedule. A time trigger cannot guarantee a particular liquidation price.
+
+\subt{What the extra five minutes bought}
+I charge one adverse basis point per side in addition to crossing the spread, \$0.008 per share with a \$0.35 minimum per filled child, and annualized 10\% short borrow for actual lot duration. Institutional gross values inventory changes at arrival midpoints. Base net debits the corresponding execution cash flows.
+
+Extending accumulation from five to ten minutes added \$19,113 of gross profit but \$27,256 of costs across the 163 sessions. The \$1.904 million mean entry was about 991 times the small strategy's average. The extra deployment reduced net profit by \$8,142 after rounding.
+
+\parttitle{04}{Trade selection}{Can the order book identify better trades?}
+The five-minute policy earned \$178,070 before additional impact. A further 8.41 bp on entry turnover would exhaust that profit. Its short trades contributed \$185,170 and its longs lost \$7,100. Dropping the longs after seeing that split would give me another selected strategy. Instead I asked whether a feature observed at confirmation could distinguish stronger opportunities.
+
+\subt{Two targets for a regularized forecast}
+Twelve inputs describe breakout strength and speed, opening width, volatility, spread, relative volume, order flow, same-price additions, signed prints, microprice, the overnight gap and CRWV momentum. With displayed bid and ask sizes $B_t,A_t$, the depth-weighted price $(a_t B_t+b_t A_t)/(A_t+B_t)$ leans toward the ask when the bid is thick. I average its signed displacement from the midpoint over the preceding five minutes. Print pressure is inferred from earlier quotes. Neither measurement identifies a trader.
+
+Each month I exclude the last preceding session, impute training medians, standardize on that expanding sample and minimize
+\[
+ \sum_i(y_i-\alpha-x_i^\top\beta)^2+20\lVert\beta\rVert_2^2.
+\]
+The intercept remains unpenalized. The penalty shrinks estimates from a small, correlated set of signals \textup{[1]}. Let $Z_i$ be net basis points on executed entry notional after the historical square-root charge. The gross model predicts $R_{1800}$ and subtracts the training mean of $R_{1800}-Z$. That gap includes stops and timing as well as transaction costs. The net model predicts $Z$ directly. Both require a forecast above $0.1\times10^4\sqrt{30}\,\sigma_1$.
+
+\illustration{selection}{2}{The initial four fits used 62, 77, 93 and 108 eligible earlier signals. The gross selector traded 19 of 55 opportunities. Its paired improvement after the square-root charge was \$321 per day, with a simultaneous 95\% interval of $[-1{,}474,\,2{,}117]$ across ten initial comparisons.}
+
+\parttitle{05}{Impact and validation}{The first frozen comparison lost money}
+Before examining the next dates I kept the two accumulation windows and the two ridge selectors. I also kept two different ways of charging for the unseen effect of my order. Each starts with base net $P^0$. Neither changes the historical book.
+
+\subt{Two costs that cannot be observed directly}
+For one leg let $Q_j$ be cumulative filled shares after child $j$ and $m_j$ its arrival midpoint. Let $\bar\sigma$ and $\bar V$ be means of daily realized volatility and venue volume over up to 20 preceding sessions, requiring five. For leg $\ell$ let $N_\ell$ be executed notional and $Q_\ell/V_\ell$ its participation fraction. I use
+\begin{align*}
+ I_Y &= \frac{Y\bar\sigma}{\sqrt{\bar V}}
+ \sum_{\ell}\sum_{j\in\ell} m_j\left(Q_j^{3/2}-Q_{j-1}^{3/2}\right), \quad Y=0.5,\\
+ I_K &= 10^{-4}K\sum_{\ell}N_\ell\sqrt{Q_\ell/V_\ell},\quad K=25 .
+\end{align*}
+Quantities reset each leg. At a constant midpoint the first sum telescopes to $mQ^{3/2}$, so splitting one order cannot erase impact. I report $P^0-I_Y$ and $P^0-I_K$ separately. Their coefficients are scenario assumptions.
+
+On the 158 earlier dates with lagged inputs the five-minute policy fell from \$165,763 to \$92,371 under $I_Y$. The participation stress used all 163 earlier dates and reduced \$178,070 to $-\$13,993$. The assumed impact law mattered more than the choice of schedule.
+
+\subt{November 23 through December 11}
+\beginblock
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Policy & Trades & Gross & Base net & $Y=0.5$ & $K=25$\\
+\midrule
+Five-minute ORB  &11&$-44{,}794$&$-52{,}683$&$-58{,}666$&$-62{,}531$\\
+Ten-minute ORB   &11&$-40{,}615$&$-48{,}584$&$-53{,}772$&$-56{,}718$\\
+Gross ridge       &4&$-27{,}678$&$-30{,}946$&$-33{,}522$&$-34{,}635$\\
+Net ridge         &3&$-20{,}861$&$-22{,}227$&$-23{,}038$&$-23{,}659$\\
+\bottomrule
+\end{tabular*}
+\finishblock
+\note{\textbf{Table 2.} Simulated USD over the same 14 dates. The square-root calculation here and in Figure 2 uses one-second volatility. The monthly update schedule continued as specified.}
+
+Both selectors lost on every selected trade. Net ridge nevertheless lost less than the five-minute ORB. For that paired contrast, Holm-adjusted $p$-values across nine tests were 0.126 on base net and 0.024 under each impact convention. Net ridge traded less often. Eleven opportunities offer little information about whether this protection would persist. Cash outperformed all four.
+
+\parttitle{06}{Failure analysis}{A recovery can come too late}
+The later five-minute ORB lost \$44,794 at arrival midpoints and another \$7,889 to base costs. Seven short trades accounted for \$42,711 of the net loss. In a separate breakdown, eight stop exits accounted for \$45,763. These groups overlap. The short-side contribution that dominated the earlier results was a liability on the next dates.
+
+\illustration{reversal}{3}{Intervals resample blocks of five sessions separately within each window. The five-minute change in mean markout was $-22.18$ bp, with a pointwise 95\% interval of $[-43.24,-2.13]$. The comparison is descriptive across six inspected horizons.}
+
+Eight signals had negative markouts at five minutes and nine at ten. At 30 minutes the later mean was $+27.82$ bp, with a pointwise interval of $[-17.07,73.09]$. The median was $-7.33$ bp. The difference between the mean and median matters. A few large recoveries can lift an average long after an exit has made the recovery unavailable to the strategy.
+
+\subt{The forecast problem changed as well}
+First-half-hour realized volatility rose from a mean 107.5 to 195.3 bp and average spread from 0.91 to 1.30 bp across the two date sets. These full-window descriptions are retrospective. At confirmation, seven of eleven volatility readings and eight of eleven spread readings fell outside their November training sample's central 90\%. Four volatility readings lay outside the entire historical range.
+
+Squared forecast errors were 1.29 and 1.40 times those of the eligible training-mean forecasts for gross and net ridge, respectively. Net ridge called the sign correctly on seven of eleven opportunities. It still lost on all three trades it accepted. Predicting a sign somewhere in the sample and identifying a trade that survives costs are different tests.
+
+\parttitle{07}{Market states}{Could I have recognized a bad morning?}
+The larger spreads and volatility suggested a cheaper test than a return forecast. I first vetoed an entry if either its volatility estimate or its trailing mean spread exceeded its own training 75th percentile. A second filter allowed gradual transitions between two latent states.
+
+\subt{Filtering a hidden state}
+Let $S_t\in\{1,2\}$ be the state on session $t$ with transition matrix $A_{ij}=\Pr(S_t=j\mid S_{t-1}=i)$. At a signal, let $x_t$ contain standardized log projected volatility and log spread. Conditional on state $j$, assume $x_t$ has Gaussian density $f_j$ with mean $\mu_j$ and full covariance $\Sigma_j$. I fit on earlier observations by expectation--maximization, with a ridge of 0.001 on the covariance diagonal, eight initializations and a one-session embargo. The higher sum of standardized emission means determines the high state after each fit.
+
+With $p_{t-1,i}$ the last filtered probability, the prediction and update are
+\[
+ q_{tj}=\sum_i p_{t-1,i} A_{ij},\qquad
+ p_{tj}=\frac{f_j(x_t)q_{tj}}{\sum_\ell f_\ell(x_t)q_{t\ell}}.
+\]
+Without a usable emission I propagate the prior. Smoothing within the eligible training history supports parameter estimation \textup{[2]}. A trade uses only this forward recursion. I skip the breakout when the filtered probability of the high state is at least one half.
+
+\beginblock
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Policy & Trades & Gross USD & Base net USD & Daily difference vs ORB\\
+\midrule
+All five-minute signals & 66 &142,926&85,915&0\\
+Observable veto &43&34,459&$-4{,}832$&$-976$\\
+Hidden-state veto &15&8,044&$-5{,}508$&$-983$\\
+Cash &0&0&0&$-924$\\
+\bottomrule
+\end{tabular*}
+\finishblock
+\note{\textbf{Table 3.} Same 93 sessions, same simulated fills on retained trades, zeros on skipped dates. Both filters were studied after observing the forward loss.}
+
+All five monthly fits converged. Convergence only says the estimation algorithm settled. Across 66 signals, the high-state probability had rank correlation $-0.051$ with five-minute markout and $0.044$ with the net target. Their block intervals, $[-0.234,0.146]$ and $[-0.174,0.281]$, were wide. The vetoes removed enough winners to erase the underlying profit.
+
+\subt{What the filters agreed on}
+Only 13 signals passed both filters and 21 failed both. Of the 32 disagreements, 30 were trades that the observable rule accepted and the hidden state vetoed. The main effect of the hidden state was to keep the strategy in cash more often. Neither rule directly estimates whether continuation can pay for execution. That suggested a different action on a difficult morning. I could keep the opportunity open without taking inventory yet.
+
+\parttitle{08}{Optimal stopping}{What is the option to wait worth?}
+Consider a confirmed signal with no inventory. At minutes $k=0,\ldots,10$ I may start the five-minute parent, wait one more minute if possible, or let the opportunity expire. The common time trigger is $\tau+30$ minutes. Waiting uses up time. After exercise the router, protective barriers and liquidation rules determine the cash flows.
+
+Let $\mathcal F_k$ denote information available by decision $k$. Write $G_k$ for the trading reward from entering now, $E_k=\mathbb E_{\mathbb P}[G_k\mid\mathcal F_k]$ and $V_k$ for the value of an unexercised opportunity. With cash worth zero the decision recursion is
+\[
+ V_{10}=\max(0,E_{10}),\qquad
+ V_k=\max\big(0,E_k,\mathbb E_{\mathbb P}[V_{k+1}\mid\mathcal F_k]\big).
+\]
+The discrete exercise dates and regression idea resemble least-squares Monte Carlo for Bermudan options \textup{[3]}. The expectation here is over the physical distribution of trading outcomes. No replicating portfolio or risk-neutral pricing argument determines the value.
+
+\subt{From the equation to the implemented approximation}
+Each state records elapsed minutes, signed distance from the boundary, the last signed minute return, five-minute realized volatility, current spread and bid--ask size imbalance. At each step I fit a separate ridge regression with penalty 10. I require 60 earlier eligible signals, fit expanding monthly with a one-session embargo and estimate imputations and scales on training data only.
+
+For completed training day $i$ the proxy $Y_{ik}$ is the signed midpoint return to the first barrier or deadline, less that day's original ORB base costs in bp of entry notional. Each hypothetical start shares this same cost. An earlier description mentioned a median cost hurdle. The code used the individual completed training day. V2 keeps the actual calculation.
+
+Regress $Y_{ik}$ on the state for $\widehat E_k$. Initialize $U_{i,10}=\max(0,Y_{i,10})$ and move backward,
+\[
+ \widehat C_k=\operatorname{Ridge}_{10}(X_k,U_{k+1}),\qquad
+ U_{ik}=\max(0,Y_{ik},\widehat C_k(x_{ik})).
+\]
+Realized training rewards inside this maximum can make continuation optimistic. The online rule in the simulator sees only estimates. An immediate 3 bp against 4 bp for waiting means wait. A minute later, 2 bp against 1 bp means start the order. At expiry, a nonpositive estimate leaves cash. No learned rule can widen the hard stop.
+
+\subt{Why separate learning to exit?}
+Once I hold inventory, cash is no longer a free outside option. Selling also takes time and liquidity. As a separate experiment I fitted a ridge forecast of the next five minutes' signed midpoint change. At minute checks from five through 29 after the first fill, a negative forecast initiated liquidation. A predicted price change alone omits the value of delaying execution costs and the cost of bearing inventory risk. I treat this as a heuristic for exiting, with inventory control left to the underlying router.
+
+\parttitle{09}{Common comparison}{Separating a better entry from less exposure}
+The common evaluation has 93 dates, including idle sessions. The original ORB starts its 30-minute clock at the first fill. I also start it at confirmation for an immediate control. The two totals differ by only \$132. With the deadline fixed, waiting five minutes adds \$98,646 relative to that control on the same 66 signals.
+
+\beginblock
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Policy & Trades & Base net USD & Sharpe & Worst drawdown USD\\
+\midrule
+Five-minute ORB &66&85,915&1.37&$-59{,}688$\\
+Ten-minute ORB &66&104,090&1.70&$-48{,}584$\\
+Gross ridge &23&108,330&2.52&$-30{,}946$\\
+Net ridge &23&84,070&2.39&$-22{,}227$\\
+Immediate, fixed deadline &66&86,047&1.37&$-59{,}645$\\
+Wait five minutes, fixed deadline &66&184,693&3.55&$-30{,}203$\\
+LSMC entry, fixed deadline &34&139,794&4.73&$-9{,}271$\\
+Learned exit only, fixed deadline &66&$-94{,}922$&$-3.00$&$-101{,}105$\\
+\bottomrule
+\end{tabular*}
+\finishblock
+\note{\textbf{Table 4.} Sharpe is the daily base profit mean divided by its sample standard deviation times $\sqrt{252}$, with a fixed reserve and zero cash rate. Drawdown uses daily closes. No impact stress enters this table.}
+
+\illustration{timing}{4}{For each of 3,000 circular five-session block draws I resampled the same dates across policies. The joint bands use the 95th percentile of the maximum absolute standardized, centered deviation across all 23 archived contrasts. Six are displayed.}
+
+For the delay the pointwise interval was $[121,2{,}053]$ dollars per day. Jointly it widened to $[-339,2{,}463]$ ($p=0.267$). Giving the delayed position a full hold after its first fill reduced its total to \$154,753. LSMC mixed timing with selection. Its mean difference of \$579 had joint interval $[-2{,}219,3{,}378]$. The learned exit forecast a negative five-minute continuation on 51 trades and reduced average holding time to 12.2 minutes. No improvement survived joint inference.
+
+\parttitle{10}{Reconciliation}{Why did the same fills give two impact figures?}
+Adding the earlier and later square-root figures for the original ORB gives \$42,602. The historical streaming rehearsal gives \$43,773. Both have \$85,915 of base net profit. I held the fills fixed and recomputed each leg's charge with the two histories of volatility.
+
+The earlier version formed daily realized volatility from one-second log changes. The timing study and the streaming implementation use minute-end log changes. Each takes the square root of the sum of squared changes and then averages over lagged days. Coarser sampling can remove some transient moves but can also combine successive changes in the same direction. Its effect can change sign across periods.
+
+\beginblock
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
+\toprule
+Accumulation & Dates & One-second $Y$ net & Minute $Y$ net & Difference\\
+\midrule
+Five minutes & Earlier 79 &101,267.85&102,552.58&$+1{,}284.73$\\
+& Later 14 &$-58{,}665.72$&$-58{,}779.39$&$-113.67$\\
+& All 93 &42,602.13&43,773.19&$+1{,}171.06$\\
+\addlinespace
+Ten minutes & All 93 &60,327.81&61,571.52&$+1{,}243.71$\\
+\bottomrule
+\end{tabular*}
+\finishblock
+\note{\textbf{Table 5.} USD at $Y=0.5$. The rerating uses identical simulated fills and lagged volume. Ten minutes is a historical audit control outside the V2 policy set. Participation stress does not depend on these volatility estimates.}
+
+\subt{A second implementation on the same dates}
+I replayed 310,429,486 events through the streaming engine over 93 sessions. Each policy consumed a separate copy of displayed supply. A single portfolio running the strategies together could not count that supply repeatedly. The primary comparison matched 185,305 child fills and 722 LSMC steps, and all accounts closed flat.
+
+\beginblock
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Rehearsal & Base net & Minute $Y$ net & $K$ net & Slower base net\\
+\midrule
+Original ORB &85,915&43,773&$-23{,}995$&75,521\\
+Immediate control &86,047&43,905&$-23{,}859$&75,829\\
+Fixed wait &184,693&144,408&89,453&164,079\\
+LSMC entry &139,794&119,080&96,827&120,631\\
+\bottomrule
+\end{tabular*}
+\finishblock
+\note{\textbf{Table 6.} USD. Adding 100 ms to data delivery and moving IOC arrival from 500 to 750 ms changed the accepted signals from 66 to 68. The slower column therefore also changes signal eligibility.}
+
+The $K=25$ denominator counts volume since confirmation, including time before a delayed parent begins. This can understate participation while shares are being acquired. I keep this assumption visible in the comparison.
+
+\subt{A numerical check on the timing inference}
+One of the 23 contrasts is the ORB replay against its own archive. The largest difference on any day is below $4\times 10^{-12}$ dollars. Dividing by a similarly small standard error amplifies rounding noise in the joint statistic. Preserving round-trip precision reproduces the original bands. Excluding only this duplicate gives the wait a 95\% interval of $[-324,2{,}449]$ dollars per day ($p=0.241$). The conclusion is unchanged.
+
+\parttitle{11}{Prospective design}{What would count as new evidence?}
+I knew about the November reversals when I proposed waiting. A one-session embargo protects the fit against adjacent data. It does nothing to remove that research decision. The block intervals account for dependence over short runs of dates \textup{[4]} and the comparisons in their stated family. They cannot reconstruct every choice that led me to this signal.
+
+\subt{A test with a separate clock}
+The V2 shadow engine admits events in observable time. Exchange, capture, local receipt and processing are distinct clocks. Each order records submission, acknowledgment and simulated arrival times. Each account reconciles its inventory and cash. Trading halts, feed gaps and stale quotes can prevent a trade. Failed evidence can invalidate a session even when the internal cash balance looks favorable.
+
+The proposed design requires an independent custodian to sign commitments to decisions before later events are consumed. A local hash chain alone cannot establish when a forecast existed. A remote receipt still cannot prove that an order would have traded. Historical replay lacks the local clocks and historical status feed needed to verify the live path.
+
+After approval, the first 252 consecutive scheduled full sessions would compare the fixed wait and LSMC entry separately against the original ORB. Daily net profit after the minute-based $Y=0.5$ deduction is primary. At least 240 paired dates, 60 in each 63-session quarter, 50 completed trades per evaluated candidate and usable five-session blocks are required. A candidate must earn positive total profit, beat the original with a positive simultaneous lower bound and be profitable in at least three quarters. No single quarter may contribute more than half the sum of positive quarters. V2 still awaits live-feed testing, independent custody and enrollment.
+
+\subt{Conclusion}
+The data support a narrower claim than the one I first hoped to make. An institutional-sized NVDA position was plausible under explicit simulation assumptions. A dependable return on that position was much harder to establish. The negative forward test exposed a weakness in the first minutes of the trade. Waiting is now a specific hypothesis that can fail on new dates. The fixed wait offers a useful benchmark because it requires no fitted estimate of continuation value.
+
+\subt{Selected references}
+{\sffamily\small\setlength{\parskip}{3pt}
+\reference{10.1080/00401706.1970.10488634}{[1] Hoerl, A. E. and R. W. Kennard (1970). Ridge Regression: Biased Estimation for Nonorthogonal Problems. \emph{Technometrics} 12, 55--67.}
+\reference{10.1109/5.18626}{[2] Rabiner, L. R. (1989). A Tutorial on Hidden Markov Models and Selected Applications in Speech Recognition. \emph{Proceedings of the IEEE} 77, 257--286.}
+\reference{10.1093/rfs/14.1.113}{[3] Longstaff, F. A. and E. S. Schwartz (2001). Valuing American Options by Simulation: A Simple Least-Squares Approach. \emph{Review of Financial Studies} 14, 113--147.}
+\reference{10.1214/aos/1176347265}{[4] Künsch, H. R. (1989). The Jackknife and the Bootstrap for General Stationary Observations. \emph{Annals of Statistics} 17, 1217--1241.}
+}
+\end{document}

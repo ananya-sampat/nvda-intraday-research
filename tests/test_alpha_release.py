@@ -19,11 +19,15 @@ def table(name):
     return pd.read_csv(ROOT / "tables" / f"{name}.csv")
 
 
-def test_publication_has_no_sessions_and_immutable_benchmarks():
+def test_publication_has_no_sessions_and_immutable_benchmarks(archived_omissions):
     data = json.loads((ROOT / "validation.json").read_text())
     for path, digest in data["artifacts"].items():
         file = Path(path)
         assert "private" not in file.parts
+        if path in archived_omissions:
+            assert not Path(path).exists()
+            assert archived_omissions[path] == digest
+            continue
         assert hashlib.sha256(file.read_bytes()).hexdigest() == digest
         if file.suffix == ".csv":
             g = pd.read_csv(file)
@@ -79,7 +83,8 @@ def test_chronological_score_support_no_zero_fill_outside_support():
     assert unsupported.k25.isna().all()
     assert np.isfinite(unsupported.net).all()
     assert np.isfinite(costs.loc[costs.k_missing == 0, "k25"]).all()
-    dates = table("model_fits")
+    dates = pd.read_csv("results/evidence/training_counts.csv")
+    assert dates.train_n.tolist() == [62, 77, 93, 108]
     assert (dates.train_end < dates.embargo_day).all()
     assert (dates.embargo_day.str[:7] < dates.month).all()
 

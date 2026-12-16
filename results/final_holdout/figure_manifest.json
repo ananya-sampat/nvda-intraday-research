@@ -1,9 +1,0 @@
-{
-  "01_later_equity": "All 37 expected sessions, including no-trade days, contribute to cumulative net P&L.",
-  "02_monthly_daily_pnl": "All daily outcomes are shown separately by month; November ends on November 20.",
-  "03_period_comparison": "Equal strategy settings across unequal-length examined periods; cumulative dollars are not annualized.",
-  "04_gross_net": "Executable-price gross includes spread and adverse slippage; net additionally subtracts fees and short borrow.",
-  "05_execution_sensitivity": "Prespecified latency and doubled fee/slippage diagnostics; rules are not retuned.",
-  "06_drawdown_trades": "Drawdown uses daily-close equity on $25,000; trade outcomes are not assumed independent.",
-  "08_profit_concentration": "Removing top positive trades is a descriptive fragility diagnostic, not an alternative strategy."
-}

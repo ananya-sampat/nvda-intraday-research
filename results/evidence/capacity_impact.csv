@@ -1,0 +1,3 @@
+policy,sessions,mean_entry_usd,base_net_usd,break_even_additional_round_trip_bp,y05_sessions,y05_net_usd,k25_sessions,k25_net_usd
+event_front,163,1764282.72573,178070.24362,8.41088945209,158,92371.2894,163,-13992.8482323
+event_10min,163,1904467.82677,169928.004725,7.43549818031,158,79991.4489,163,-15670.9912552

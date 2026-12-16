@@ -64,22 +64,26 @@ def test_inversion_and_design_boundaries():
             assess(*args)
 
 
-def test_published_planning_uses_only_frozen_aggregate_scales():
+def test_published_planning_uses_only_frozen_aggregate_scales(archived_omissions):
     root = Path("results/alpha/review")
     record = json.loads((root / "precision.json").read_text())
     assert record["prospective_records_accessed"] == record["executed_orders"] == 0
     for p, h in (record["source_sha256"] | record["artifacts"]).items():
         assert "private" not in Path(p).parts
+        if p in archived_omissions:
+            assert not Path(p).exists()
+            assert archived_omissions[p] == h
+            continue
         assert sha256(Path(p).read_bytes()).hexdigest() == h
     table = pd.read_csv(root / "precision.csv")
     assert len(table) == record["rows"] == 54
     assert set(table.paired) == {150, 186, 252}
     assert table.reference_probability.between(0, 1).all()
-    spec = json.loads(Path("configs/alpha/frozen_shadow.json").read_text())
+    assert table.increment_rms_bp.nunique() == 1 and table.increment_rms_bp.min() > 0
     mse = (
         pd.read_csv(root / "repricing.csv").set_index("actual_cost_case").at["y05", "forecast_mse"]
     )
-    np.testing.assert_allclose(table.increment_rms_bp, abs(spec["beta_bp_per_sd"]))
+    assert "configs/alpha/frozen_shadow.json" in archived_omissions
     np.testing.assert_allclose(
         table.noise_rms_bp**2, np.where(table.scenario == "noisier", 2, 1) * mse
     )

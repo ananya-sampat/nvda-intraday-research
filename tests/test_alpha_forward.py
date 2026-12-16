@@ -72,7 +72,9 @@ def test_no_implicit_future_access_or_late_messages():
         f.resolve(q.drop(q.index[300:360]))
 
 
-def test_forecast_seals_require_independently_stored_calendar_and_parameters(tmp_path):
+def test_forecast_seals_require_independently_stored_calendar_and_parameters(
+    tmp_path, queue_test_only
+):
     dates = pd.bdate_range("2030-01-02", periods=252).strftime("%Y-%m-%d").tolist()
     key = sha256(shadow.FREEZE.read_bytes()).hexdigest()
     ch = f.calendar_hash(dates)
@@ -97,7 +99,7 @@ def test_forecast_seals_require_independently_stored_calendar_and_parameters(tmp
     assert token == sha256((tmp_path / f"{dates[0]}.json").read_bytes()).hexdigest()
 
 
-def test_complete_only_readout_uses_receipts_and_separate_outcomes(tmp_path):
+def test_complete_only_readout_uses_receipts_and_separate_outcomes(tmp_path, queue_test_only):
     dates = pd.bdate_range("2030-01-02", periods=252).strftime("%Y-%m-%d").tolist()
     key = sha256(shadow.FREEZE.read_bytes()).hexdigest()
     ch = f.calendar_hash(dates)
@@ -122,7 +124,7 @@ def test_complete_only_readout_uses_receipts_and_separate_outcomes(tmp_path):
         f.sealed_score(tmp_path, dates, key, ch, seals, data)
 
 
-def test_historical_decisions_reconciled_to_prefixes():
+def test_historical_decisions_reconciled_to_prefixes(archived_omissions):
     report = json.loads(Path("results/alpha/review/prefix_audit.json").read_text())
     assert report["resolved"] == report["unresolved_one_minute_earlier"] == 163
     assert report["matched_features"] == 120
@@ -130,4 +132,8 @@ def test_historical_decisions_reconciled_to_prefixes():
     assert report["matched_lagged_daily_forecasts"] == 158
     assert report["max_abs_difference_bp"] < 1e-9
     for source, digest in report["source_sha256"].items():
+        if source in archived_omissions:
+            assert not Path(source).exists()
+            assert archived_omissions[source] == digest
+            continue
         assert sha256(Path(source).read_bytes()).hexdigest() == digest

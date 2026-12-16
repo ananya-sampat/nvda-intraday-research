@@ -2,9 +2,9 @@
 
 **A retrospective audit of feature choice and estimation risk**
 
-The four-minute measure of displayed depth looked unusually promising after the historical screen. Fixing that measure throughout the four scoring months gave a 7.31% reduction in squared error. At the August and September origins, however, another variable had the strongest absolute training association. Choosing afresh using only earlier observations reduced error by 2.53%. No forecast in the enlarged comparison had a positive simultaneous lower bound. The [prospective question](PROSPECTIVE_PROTOCOL.md) remains open.
+The four-minute measure of displayed depth looked unusually promising after the historical screen. Fixing that measure throughout the four scoring months gave a 7.31% reduction in squared error. At the August and September origins, however, another variable had the strongest absolute training association. Choosing afresh using only earlier observations reduced error by 2.53%. No forecast in the enlarged comparison had a positive simultaneous lower bound. The [prospective question](../../reports/PROSPECTIVE_TIMING_PROTOCOL.md) remains open.
 
-The [original analysis](RESEARCH_PAPER.md) was complete at `a608cba`. The [audit plan](../../configs/alpha_review.json) was recorded at `1cfdc1f` before calculating this supplement. This sequencing limits discretion within the audit. It cannot undo the exploratory choice of the question on previously examined data. No additional order, cost threshold, queue window, scoring date or trading policy was introduced.
+The [original analysis](../../paper/nvda.tex) was complete at `a608cba`. The [audit plan](../../configs/alpha_review.json) was recorded at `1cfdc1f` before calculating this supplement. This sequencing limits discretion within the audit. It cannot undo the exploratory choice of the question on previously examined data. No additional order, cost threshold, queue window, scoring date or trading policy was introduced.
 
 ![Fixed forecasts with wider simultaneous bounds, prior-only selection, and refitted monthly omissions](../../results/alpha/review/selection.png)
 
@@ -65,4 +65,4 @@ The reference forecast averaged 3.00 bp against a realized mean of 10.32 bp unde
 
 ## Reproduction
 
-The [runner](../../scripts/review_alpha_uncertainty.py) consumes the signed historical feature and contract panels and the original monthly predictions. It checks the previous source and output fingerprints. It does not run the institutional router again. The [audit registry](../../results/alpha/review/registry.jsonl) and [hashes](../../results/alpha/review/validation.json) are separate from the historical release. See [reproduction instructions](REPRODUCIBILITY.md).
+The [runner](../../scripts/review_alpha_uncertainty.py) consumes the signed historical feature and contract panels and the original monthly predictions. It checks the previous source and output fingerprints. It does not run the institutional router again. The [audit registry](../../results/alpha/review/registry.jsonl) and [hashes](../../results/alpha/review/validation.json) are separate from the historical release. See [reproduction instructions](../../REPRODUCIBILITY.md).

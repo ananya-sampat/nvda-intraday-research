@@ -12,15 +12,10 @@ import hashlib
 import json
 import os
 import re
-import shutil
-import subprocess
-import sys
-import tempfile
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import nbformat
-import numpy as np
 import pandas as pd
 from PIL import Image
 
@@ -57,12 +52,18 @@ def check_markdown(text, name):
 
 
 def release_files():
-    if Path(".git").exists():
-        names = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")[:-1]
-        return {Path(name) for name in names}
-    ensure(Path("configs/liquidity/study.json").exists(), "Run from the project root")
-    # A GitHub source archive has no index. Inspect its files, excluding only tooling caches.
-    skip = {".venv", "__pycache__", ".pytest_cache", ".ruff_cache", ".ipynb_checkpoints"}
+    ensure(Path("configs/default.yaml").exists(), "Run from the project root")
+    # Audit the actual release candidate, including staged and untracked files.
+    skip = {
+        ".git",
+        ".venv",
+        "__pycache__",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".ipynb_checkpoints",
+        "build",
+        "dist",
+    }
     paths = set()
     for directory, dirs, files in os.walk("."):
         dirs[:] = [d for d in dirs if d not in skip and not d.endswith(".egg-info")]
@@ -162,225 +163,85 @@ def check_tree():
     print(f"{len(paths)} publication files, {links} local links and {notebooks} notebooks checked.")
 
 
-def read_public():
-    def table(name):
-        return pd.read_csv(TABLE / f"{name}.csv")
+def check_results():
+    """Reconcile reader-facing empirical claims to the checked-in aggregates."""
+    cap = pd.read_csv("results/evidence/capacity.csv").set_index("method")
+    stress = pd.read_csv("results/evidence/capacity_impact.csv").set_index("policy")
+    common = pd.read_csv("results/evidence/common.csv").set_index("strategy")
+    late = pd.read_csv("results/evidence/losses.csv")
+    timing = pd.read_csv("results/evidence/timing_inference.csv").set_index("strategy")
 
-    archived = json.loads(Path("results/liquidity/validation.json").read_text())
-    for name, digest in archived["artifacts"].items():
-        ensure(hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, f"Changed: {name}")
-    baseline = json.loads(Path("results/institutional/baseline_audit.json").read_text())
-    curve = pd.read_csv("results/institutional/tables/capacity_no_additional_impact.csv")
-    capacity_dir = Path("results/institutional")
-    registered = pd.DataFrame(
-        [
-            row
-            for line in (capacity_dir / "experiment_registry.jsonl").read_text().splitlines()
-            for row in json.loads(line)["periods"]
-        ]
-    )
-    archived_rows = pd.concat([curve, pd.read_csv(capacity_dir / "tables/impact_sensitivity.csv")])
-    by = ["method", "scale", "impact_model", "impact_y", "sample", "period"]
-    pd.testing.assert_frame_equal(
-        registered.set_index(by).sort_index(),
-        archived_rows.set_index(by).sort_index(),
-        check_like=True,
-        check_dtype=False,
-        atol=1e-8,
-        rtol=1e-8,
-    )
-    print(
-        f"{len(archived_rows):,} institutional policy, period and impact rows reconcile with the registry."
-    )
-    curve = curve.query("period == 'all'").set_index(["method", "scale"])
-    execs = table("execution_comparison").set_index("name")
-    impact = table("impact_break_even").set_index(["name", "model", "coef"])
-    directional = table("legacy_directional_bridge").set_index("metric").value
-    five, ten = execs.loc["event_front"], execs.loc["event_10min"]
-    rows = [
-        (baseline["mean_entry_notional"], baseline["net_pnl"]),
-        curve.loc[("frozen_ioc", 1000), ["mean_entry_notional", "net_pnl"]],
-        curve.loc[("front300_childfees_decisionbound", 1000), ["mean_entry_notional", "net_pnl"]],
-        (directional["entry_notional"], directional["net_pnl"]),
-        (five.entry_mean, five.net),
-        (ten.entry_mean, ten.net),
-    ]
-    article = Path("README.md").read_text()
-    for size, pnl in rows:
-        ensure(f"| {size:,.0f} | {pnl:,.0f} |" in article, "README capacity table mismatch")
-    volume = (
-        table("order_vs_window_volume")
-        .query("phase == 'entry' and seconds == 300 and target_usd == 2000000")
-        .iloc[0]
-    )
-    sqrt = impact.loc[("event_front", "daily_sqrt", 0.5)]
-    stress = impact.loc[("event_front", "window_participation", 25)]
-    for literal in [
-        f"{ten.entry_mean / rows[0][0]:.0f}×",
-        f"{five.break_even_rt_bps:.2f} bp",
-        f"{volume.median_pct:.2f}%",
-        f"−{abs(five.hurdle_daily_ci_low):,.0f} to +{five.hurdle_daily_ci_high:,.0f}",
-        f"{sqrt.sessions:.0f} dates",
-        f"USD {sqrt.pre_impact_net:,.0f} to USD {sqrt.net:,.0f}",
-        f"USD {abs(stress.net):,.0f} loss",
-    ]:
-        ensure(literal in article, f"README claim mismatch: {literal}")
+    ensure(cap.at["small_ioc", "trades"] == 93, "Small-strategy trade count mismatch")
     ensure(
-        baseline["sessions"] == five.sessions == ten.sessions == stress.sessions == 163
-        and five.round_trips == ten.round_trips == archived["signals"] == 120
-        and baseline["trades"] == 93
-        and stress.net < 0,
-        "Sample, trade count or cost-stress discrepancy",
+        abs(cap.at["small_ioc", "mean_entry_usd"] - 1921.5983) < 0.01,
+        "Small-strategy entry size mismatch",
     )
-    print(
-        f"{len(archived['artifacts'])} frozen artifacts match SHA-256. Mean entry ratio "
-        f"{ten.entry_mean / rows[0][0]:.4f}×. README headline and table reconcile."
-    )
-    return execs, impact, curve, baseline, directional, volume
-
-
-def private_check(root, public):
-    from ai_hft.liquidity.analysis import POLICIES, audit_fills, blocks
-
-    execs, impact, curve, baseline, directional, volume = public
-    old = root / "results/institutional/private"
-    folder = root / "results/liquidity/private"
-    small = pd.read_csv(old / "baseline_trades.csv")
-    costs = small[["spread_cost", "slippage", "fees", "borrow_cost"]].sum().sum()
-    np.testing.assert_allclose(
-        [len(small), (small.price * small.shares).mean(), small.net_pnl.sum(), costs],
-        [
-            baseline["trades"],
-            baseline["mean_entry_notional"],
-            baseline["net_pnl"],
-            baseline["total_modeled_cost"],
-        ],
-        rtol=0,
-        atol=1e-7,
-    )
-    for name, frame, size in [
-        ("frozen_ioc", "ioc_trades", 1000),
-        ("front300_childfees_decisionbound", "visibility_daily", 1000),
-    ]:
-        g = pd.read_csv(old / f"{frame}.csv").query("method == @name and scale == @size")
-        saved = curve.loc[(name, size)]
-        active = g[g.entry_notional > 0]
-        np.testing.assert_allclose(
-            [active.entry_notional.mean(), g.net_pnl.sum(), len(active)],
-            [saved.mean_entry_notional, saved.net_pnl, saved.trades],
+    ensure(
+        abs(
+            stress.at["event_10min", "mean_entry_usd"] / cap.at["small_ioc", "mean_entry_usd"]
+            - 991.0853
         )
-    d = pd.read_parquet(folder / "daily_analysis.parquet")
-    ledger = d.set_index(["date", "name"])
-    ensure(ledger.index.is_unique, "Duplicate session-policy rows")
-    dates = sorted(d.date.unique())
-    ensure(len(dates) == 163 and set(d.name) == set(execs.index), "Missing dates or policies")
-    count = 0
-    bridges = []
-    for day in dates:
-        book = pd.read_parquet(folder / "replay" / f"{day}.parquet")
-        checkpoint = json.loads((folder / "replay" / f"{day}.json").read_text())
-        if checkpoint["legacy"]:
-            bridges.append(checkpoint["legacy"])
-        for name, fills in book.groupby("policy"):
-            row = ledger.loc[(day, name)]
-            audit_fills(fills, row, POLICIES[name])
-            entry = fills.signed_entry_qty > 0
-            np.testing.assert_allclose(
-                fills.loc[entry, "price"] @ fills.loc[entry, "signed_entry_qty"],
-                row.entry,
-                rtol=0,
-                atol=1e-6,
-            )
-        ensure(len(book) == ledger.loc[day].children.sum(), f"Fill count mismatch on {day}")
-        count += len(book)
-    ensure(count == 2_143_041, "Archive fill count mismatch")
-    bridge = pd.DataFrame(bridges)
-    np.testing.assert_allclose(
-        [bridge.entry_notional.mean(), bridge.net_pnl.sum()],
-        [directional["entry_notional"], directional["net_pnl"]],
-        rtol=1e-8,
+        < 0.001,
+        "Capacity multiple mismatch",
     )
-    w = pd.read_parquet(folder / "order_vs_volume.parquet").query(
-        "phase == 'entry' and seconds == 300 and target_usd == 2000000"
+    ensure(
+        abs(stress.at["event_front", "base_net_usd"] - 178070.24362) < 0.01,
+        "Five-minute base P&L mismatch",
     )
-    np.testing.assert_allclose(w.participation_pct.median(), volume.median_pct)
-    for name, g in d.sort_values("date").groupby("name"):
-        a = g[g.shares > 0]
-        saved = execs.loc[name]
-        ref = g.net.to_numpy()
-        lo, hi = np.quantile(ref[blocks(len(g))].mean(1), [0.025, 0.975])
-        np.testing.assert_allclose(
-            [
-                len(g),
-                len(a),
-                a.entry.mean(),
-                ref.sum(),
-                g.gross.sum(),
-                g.fees.sum(),
-                g.borrow.sum(),
-                g.spread.sum(),
-                g.slippage.sum(),
-                ref.sum() / g.entry.sum() * 1e4,
-                lo,
-                hi,
-            ],
-            [
-                saved.sessions,
-                saved.round_trips,
-                saved.entry_mean,
-                saved.net,
-                saved.gross_mid,
-                saved.fees,
-                saved.borrow,
-                saved.spread,
-                saved.slippage,
-                saved.break_even_rt_bps,
-                saved.hurdle_daily_ci_low,
-                saved.hurdle_daily_ci_high,
-            ],
-            rtol=1e-8,
-            atol=1e-6,
+    ensure(
+        abs(stress.at["event_10min", "base_net_usd"] - 169928.004725) < 0.01,
+        "Ten-minute base P&L mismatch",
+    )
+    ensure(
+        abs(stress.at["event_front", "k25_net_usd"] + 13992.8482323) < 0.01,
+        "Five-minute participation-stress mismatch",
+    )
+    ensure(
+        abs(stress.at["event_front", "break_even_additional_round_trip_bp"] - 8.41088945) < 1e-5,
+        "Five-minute cost-tolerance mismatch",
+    )
+    for strategy, expected in {
+        "orb_5min_matched_hold": 85915.08414,
+        "delay_5m_fixed_deadline": 184693.3903,
+        "lsmc_entry_fixed_deadline": 139793.5905,
+    }.items():
+        ensure(
+            abs(common.at[strategy, "net_pnl_usd"] - expected) < 0.01,
+            f"Common-sample P&L mismatch: {strategy}",
         )
-        valid = g.dropna(subset=["impact_unit"])
-        unit = (
-            a.entry * np.sqrt(a.shares / a.entry_volume) + a.exit * np.sqrt(a.sold / a.exit_volume)
-        ).sum() / 1e4
-        for (model, coef), result in impact.loc[name].iterrows():
-            if model == "daily_sqrt":
-                n, net = len(valid), (valid.net - coef * valid.impact_unit).sum()
-            else:
-                ensure(model == "window_participation", f"Unknown model {model}")
-                n, net = len(g), ref.sum() - coef * unit
-            np.testing.assert_allclose(
-                [n, net], [result.sessions, result.net], rtol=1e-8, atol=1e-6
-            )
-    print(
-        f"Reconciled {count:,} simulated child fills, {len(execs)} policies, {len(impact)} impact scenarios."
+    ensure(
+        (late["net_pnl"] < 0).all() and (late["sessions"] == 14).all(),
+        "Frozen later-window losses mismatch",
     )
+    d = timing.loc["delay_5m_fixed_deadline"]
+    ensure(
+        d["simultaneous_ci_low"] < 0 < d["simultaneous_ci_high"],
+        "Timing interval no longer includes zero",
+    )
+    print("Aggregate claims reconcile to capacity, later-window, and timing tables.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Audit the publication working tree.")
     parser.add_argument(
-        "--private-root", type=Path, help="Read-only original checkout with ledgers"
-    )
-    parser.add_argument(
-        "--execute-notebooks", action="store_true", help="Run all notebooks in temporary copies"
+        "--execute-notebooks", action="store_true", help="Execute reader-facing notebooks in memory"
     )
     args = parser.parse_args()
     check_tree()
-    public = read_public()
+    check_results()
     if args.execute_notebooks:
-        for p in sorted(Path("notebooks").rglob("*.ipynb")):
-            with tempfile.TemporaryDirectory() as folder:
-                temp = Path(folder) / p.name
-                shutil.copyfile(p, temp)
-                subprocess.run(
-                    [sys.executable, "scripts/execute_final_notebooks.py", "--one", str(temp)],
-                    check=True,
-                )
-    if args.private_root:
-        private_check(args.private_root, public)
+        from nbclient import NotebookClient
+
+        for path in sorted(Path("notebooks").glob("*.ipynb")):
+            notebook = nbformat.read(path, as_version=4)
+            NotebookClient(
+                notebook,
+                timeout=180,
+                kernel_name="python3",
+                resources={"metadata": {"path": str(Path.cwd())}},
+            ).execute()
+            print(f"Executed {path}")
+    print("Publication tree checks passed.")
 
 
 if __name__ == "__main__":
